@@ -57,7 +57,7 @@ public sealed unsafe class VideoDecoder : IDisposable
     /// das wievielte Bild es in Anzeigereihenfolge ist, und die Pakete bekommen passende Zeiten.
     /// </summary>
     int[]? _display;
-    int[] _sizes = [];
+    int[] _sizes = [], _keyPackets = [];
     int _packetNumber;
     bool _draining, _eof;
     int _dropBefore;
@@ -106,7 +106,7 @@ public sealed unsafe class VideoDecoder : IDisposable
     }
 
     /// <summary>Zweiter Decoder für dasselbe Video, ohne das Verzeichnis neu zu lesen.</summary>
-    public VideoDecoder Fork(int threads) => new(Info.Path, threads) { Index = Index, _display = _display, _sizes = _sizes };
+    public VideoDecoder Fork(int threads) => new(Info.Path, threads) { Index = Index, _display = _display, _sizes = _sizes, _keyPackets = _keyPackets };
 
     void OpenInput(string path)
     {
@@ -203,6 +203,7 @@ public sealed unsafe class VideoDecoder : IDisposable
         {
             _display = DisplayOrder(types, pictures);
             _sizes = [.. sizes];
+            _keyPackets = [.. keyNumbers];
             bool rising = noDts == 0;
             for (int i = 1; rising && i < dts.Count; i++) rising = dts[i] > dts[i - 1];
             if (rising) Index = new FrameIndex([.. dts], [.. keyNumbers.Select(k => _display[k]).Order()], tb, (lastDur > 0 ? lastDur : 1) * tb);
@@ -227,18 +228,17 @@ public sealed unsafe class VideoDecoder : IDisposable
     }
 
     /// <summary>
-    /// Welches Paket ist das nach einem Sprung? Die Zeit ist bei MPEG-Dateien nur geschätzt, die Paketgröße dagegen
-    /// fast eindeutig. Es gilt das Paket passender Größe, das der geschätzten Stelle am nächsten liegt.
+    /// Welches Paket ist das nach einem Sprung? Die Zeit ist bei MPEG-Dateien nur geschätzt und das erste Paket
+    /// oft angeschnitten. Verlässlich ist erst ein Keyframe, dessen Größe zu einem bekannten in der Nähe passt.
+    /// Liefert -1, wenn das Paket nicht sicher zuzuordnen ist.
     /// </summary>
     int Locate()
     {
-        int guess = _pkt->dts == ffmpeg.AV_NOPTS_VALUE ? 0 : Index.AtPts(_pkt->dts);
-        for (int d = 0; d < _sizes.Length; d++)
-        {
-            if (guess - d >= 0 && _sizes[guess - d] == _pkt->size) return guess - d;
-            if (guess + d < _sizes.Length && _sizes[guess + d] == _pkt->size) return guess + d;
-        }
-        return guess;
+        if ((_pkt->flags & ffmpeg.AV_PKT_FLAG_KEY) == 0) return -1;
+        int guess = _pkt->dts == ffmpeg.AV_NOPTS_VALUE ? 0 : Index.AtPts(_pkt->dts), best = -1;
+        foreach (int k in _keyPackets)
+            if (_sizes[k] == _pkt->size && (best < 0 || Math.Abs(k - guess) < Math.Abs(best - guess))) best = k;
+        return best;
     }
 
     void Parse(AVCodecParserContext* parser, List<AVPictureType> types, List<int> pictures)
@@ -354,7 +354,11 @@ public sealed unsafe class VideoDecoder : IDisposable
             // Beschädigte Pakete lehnt der Decoder ab: überspringen statt abbrechen.
             if (mine && _display != null && _pkt->size > 0)
             {
-                if (_packetNumber < 0) _packetNumber = Locate();
+                if (_packetNumber < 0 && (_packetNumber = Locate()) < 0)
+                {
+                    ffmpeg.av_packet_unref(_pkt);
+                    continue;
+                }
                 if (_packetNumber < _display.Length) _pkt->pts = Index.Pts(_display[_packetNumber++]);
             }
             if (mine) ffmpeg.avcodec_send_packet(_dec, _pkt);
