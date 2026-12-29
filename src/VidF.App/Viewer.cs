@@ -102,7 +102,7 @@ public sealed class Viewer : Control
 
     public override void Render(DrawingContext g)
     {
-        g.FillRectangle(Drawing.Field, new Rect(Bounds.Size));
+        g.FillRectangle(Drawing.Stage, new Rect(Bounds.Size));
         if (_full.Width <= 0) return;
         double px = Scale * Scaling;
         using var _ = g.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = px >= 2 ? BitmapInterpolationMode.None : BitmapInterpolationMode.MediumQuality });

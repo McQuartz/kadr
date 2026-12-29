@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Styling;
 using VidF.Core;
 
 namespace VidF.App;
@@ -11,13 +12,22 @@ namespace VidF.App;
 static class Drawing
 {
     public static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
-    public static readonly IBrush Gap = Brush(0x0e0e0f), Panel = Brush(0x1f1f20), Head = Brush(0x272728), Field = Brush(0x141415),
-        Line = Brush(0x343436), Ink = Brush(0xd2d2d3), Dim = Brush(0x9a9a9c), Blue = Brush(0x5aa7f0), Red = Brush(0xe8493f), Flag = Brush(0xd9b23c),
-        Clip = Brush(0x3a4a5c), ClipHead = Brush(0x4a5f77);
+    public static IBrush Gap = null!, Panel = null!, Head = null!, Field = null!, Stage = null!, Line = null!, Ink = null!, Strong = null!, Dim = null!,
+        Blue = null!, Red = null!, Flag = null!, Clip = null!, ClipHead = null!;
+
+    /// <summary>Holt die Farben des Designs aus App.axaml, damit sie nur dort stehen.</summary>
+    public static void LoadColors(ThemeVariant theme)
+    {
+        IBrush Get(string key) => Application.Current!.TryGetResource(key, theme, out var v) && v is ISolidColorBrush b
+            ? new Avalonia.Media.Immutable.ImmutableSolidColorBrush(b.Color) : throw new KeyNotFoundException(key);
+        Gap = Get(nameof(Gap)); Panel = Get(nameof(Panel)); Head = Get(nameof(Head)); Field = Get(nameof(Field)); Stage = Get(nameof(Stage));
+        Line = Get(nameof(Line)); Ink = Get(nameof(Ink)); Strong = Get(nameof(Strong)); Dim = Get(nameof(Dim)); Blue = Get(nameof(Blue));
+        Red = Get(nameof(Red)); Flag = Get(nameof(Flag)); Clip = Get(nameof(Clip)); ClipHead = Get(nameof(ClipHead));
+    }
+
     static readonly Typeface Face = new("fonts:Inter#Inter");
     static readonly FontFeatureCollection Tabular = FontFeatureCollection.Parse("tnum");
 
-    static IBrush Brush(uint rgb) => new Avalonia.Media.Immutable.ImmutableSolidColorBrush(0xff000000 | rgb);
     public static IPen Pen(IBrush b, double w = 1) => new Avalonia.Media.Immutable.ImmutablePen((Avalonia.Media.Immutable.ImmutableSolidColorBrush)b, w);
 
     public static FormattedText Text(string s, double size, IBrush brush)

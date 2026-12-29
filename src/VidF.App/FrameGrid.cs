@@ -77,7 +77,7 @@ public sealed class FrameGrid : Control
 
     public override void Render(DrawingContext g)
     {
-        g.FillRectangle(Drawing.Field, new Rect(Bounds.Size));
+        g.FillRectangle(Drawing.Stage, new Rect(Bounds.Size));
         if (Session is not { } s) return;
         if (Items.Count == 0)
         {
@@ -95,7 +95,7 @@ public sealed class FrameGrid : Control
             g.FillRectangle(Drawing.Gap, box);
             if (Images.Get(s.Thumbs, f) is { } img) Drawing.Contain(g, img, box);
             bool marked = s.Marks.Contains(f), here = i == current && f == s.Frame;
-            g.DrawText(Drawing.Text(Drawing.Number(f), 10.5, here ? Brushes.White : Drawing.Dim), new(box.X + 2, box.Bottom + 3));
+            g.DrawText(Drawing.Text(Drawing.Number(f), 10.5, here ? Drawing.Strong : Drawing.Dim), new(box.X + 2, box.Bottom + 3));
             if (box.Width > 130)
             {
                 var t = Drawing.Text(s.Time.Format(f), 10.5, Drawing.Dim);
@@ -104,8 +104,8 @@ public sealed class FrameGrid : Control
             if (marked)
             {
                 g.FillRectangle(Drawing.Flag, new Rect(box.Right - 18, box.Y, 18, 18));
-                g.DrawLine(Drawing.Pen(Drawing.Gap, 2), new(box.Right - 14, box.Y + 9), new(box.Right - 10.5, box.Y + 13));
-                g.DrawLine(Drawing.Pen(Drawing.Gap, 2), new(box.Right - 10.5, box.Y + 13), new(box.Right - 4, box.Y + 5));
+                g.DrawLine(new Pen(Brushes.Black, 2), new(box.Right - 14, box.Y + 9), new(box.Right - 10.5, box.Y + 13));
+                g.DrawLine(new Pen(Brushes.Black, 2), new(box.Right - 10.5, box.Y + 13), new(box.Right - 4, box.Y + 5));
             }
             if (here) g.DrawRectangle(null, Drawing.Pen(Drawing.Red, 2), box.Inflate(1));
         }

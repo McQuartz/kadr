@@ -41,59 +41,88 @@ jobs:
         run: |
           set -e
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); echo "V=$V" >> $GITHUB_ENV
-          dotnet publish src/VidF.App -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -p:DebugType=none -o dist/vid-f
+          dotnet publish src/VidF.App -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -p:DebugType=none -o dist/Kadr
           curl -sfL --retry 3 -o ff.zip $FFMPEG_BUILDS/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip
           7z x -y -off ff.zip > /dev/null
-          mkdir -p dist/vid-f/ffmpeg dist/vid-f/licenses
-          cp ff/*/bin/*.dll ff/*/bin/ffmpeg.exe dist/vid-f/ffmpeg/
-          cp licenses/* dist/vid-f/licenses/
-          cp README.md dist/vid-f/
-          du -sh dist/vid-f
+          mkdir -p dist/Kadr/ffmpeg dist/Kadr/licenses
+          cp ff/*/bin/*.dll ff/*/bin/ffmpeg.exe dist/Kadr/ffmpeg/
+          cp licenses/* dist/Kadr/licenses/
+          cp README.md dist/Kadr/
+          du -sh dist/Kadr
       - name: Installer und Zip
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc "/DVersion=$env:V" "/DSource=$pwd\dist\vid-f" "/O$pwd\out" installer\vid-f.iss
+          & $iscc "/DVersion=$env:V" "/DSource=$pwd\dist\Kadr" "/O$pwd\out" installer\kadr.iss
           if ($LASTEXITCODE) { exit 1 }
-          Push-Location dist; 7z a -mx=7 "..\out\vid-f-$env:V-portable.zip" vid-f; Pop-Location
+          Push-Location dist; 7z a -mx=7 "..\out\kadr-$env:V-portable.zip" Kadr; Pop-Location
       - name: Installieren und durchklicken
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Start-Process "out\vid-f-$env:V-setup.exe" '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
-          $dir = "$env:LOCALAPPDATA\Programs\vid-f"
-          Get-Item "HKCU:\Software\Classes\Applications\vid-f.exe\SupportedTypes" | Select-Object -ExpandProperty Property
+          # Umstieg von der alten Version vid-f, mit deren Einstellungen.
+          curl.exe -sfL -o alt.exe https://github.com/McQuartz/vid-f/releases/download/v1.0.1/vid-f-1.0.1-setup.exe
+          Start-Process alt.exe '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          if (!(Test-Path "$env:LOCALAPPDATA\Programs\vid-f\vid-f.exe")) { 'Alte Version fehlt'; exit 1 }
+          $null = New-Item -ItemType Directory "$env:LOCALAPPDATA\vid-f"
+          '{"Folder":"","Pattern":"umzug_{frame}","Format":0}' | Set-Content "$env:LOCALAPPDATA\vid-f\einstellungen.json"
+          Start-Process "out\kadr-$env:V-setup.exe" '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          if (Test-Path "$env:LOCALAPPDATA\Programs\vid-f\vid-f.exe") { 'Alte Version noch da'; exit 1 }
+          $dir = "$env:LOCALAPPDATA\Programs\Kadr"
+          Get-Item "HKCU:\Software\Classes\Applications\Kadr.exe\SupportedTypes" | Select-Object -ExpandProperty Property
           & "$dir\ffmpeg\ffmpeg.exe" -v error -f lavfi -i "testsrc2=s=1920x1080:r=60:d=5" -f lavfi -i "mandelbrot=s=1920x1080:r=60,trim=duration=5" -f lavfi -i "sine=d=10" -filter_complex "[0:v][1:v]concat=n=2:v=1" -map 2:a -c:v libopenh264 -b:v 12M -g 60 -pix_fmt yuv420p "Prüfvideo äöü.mp4"
           if ($LASTEXITCODE) { exit 1 }
-          $p = Start-Process "$dir\vid-f.exe" '--selftest','"Prüfvideo äöü.mp4"','selbsttest' -PassThru
+          $p = Start-Process "$dir\Kadr.exe" '--selftest','"Prüfvideo äöü.mp4"','selbsttest' -PassThru
           if (!$p.WaitForExit(240000)) { $p.Kill(); 'Zeit abgelaufen' }
           Get-Content selbsttest\selbsttest.txt -Encoding utf8
-          Get-Content "$env:LOCALAPPDATA\vid-f\fehler.log" -ErrorAction SilentlyContinue
+          Get-Content "$env:LOCALAPPDATA\Kadr\fehler.log" -ErrorAction SilentlyContinue
+          if (!(Select-String -Quiet umzug "$env:LOCALAPPDATA\Kadr\einstellungen.json")) { 'Einstellungen nicht übernommen'; exit 1 }
           if ($p.ExitCode -ne 0) { "Rückgabe $($p.ExitCode)"; exit 1 }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $img = [Windows.Forms.Clipboard]::GetImage()
           "Zwischenablage nach dem Schließen: $($img.Width)x$($img.Height)"
           if ($img.Width -ne 1920 -or $img.Height -ne 1080) { exit 1 }
           # So startet Windows das Programm über "Öffnen mit".
-          $p = Start-Process "$dir\vid-f.exe" '"Prüfvideo äöü.mp4"' -WindowStyle Maximized -PassThru
+          $p = Start-Process "$dir\Kadr.exe" '"Prüfvideo äöü.mp4"' -WindowStyle Maximized -PassThru
           Start-Sleep 12
           $p.Refresh(); if ($p.HasExited) { 'Programm hat sich beendet'; exit 1 }
           "Fenstertitel: $($p.MainWindowTitle)"
+          # Die oberste Leiste ist selbst gezeichnet: Menü muss klickbar sein, der Rest zieht das Fenster, rechts die Knöpfe.
+          Add-Type 'using System; using System.Runtime.InteropServices; public static class N {
+            [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref P p);
+            [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out R r);
+            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+            [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
+            public struct P { public int X, Y; } public struct R { public int L, T, Right, B; }
+            public static int Hit(IntPtr h, int x, int y) { var p = At(h, x, y); return (int)SendMessage(h, 0x84, IntPtr.Zero, (IntPtr)((p.Y << 16) | (p.X & 0xffff))); }
+            public static P At(IntPtr h, int x, int y) { GetClientRect(h, out var r); var p = new P { X = x < 0 ? r.Right + x : x, Y = y }; ClientToScreen(h, ref p); return p; }
+            public static void Click(IntPtr h, int x, int y) { var p = At(h, x, y); SetCursorPos(p.X, p.Y); System.Threading.Thread.Sleep(300); mouse_event(2, 0, 0, 0, IntPtr.Zero); System.Threading.Thread.Sleep(80); mouse_event(4, 0, 0, 0, IntPtr.Zero); System.Threading.Thread.Sleep(900); } }'
+          $h = $p.MainWindowHandle
+          foreach ($t in @(20,1,'Menü'), @(400,2,'Leiste'), @(-20,20,'Schließen'), @(-67,9,'Maximieren'), @(-114,8,'Minimieren')) {
+            $r = [N]::Hit($h, $t[0], 16); "$($t[2]): $r"; if ($r -ne $t[1]) { $falsch = $true }
+          }
+          if ($falsch) { 'Titelleiste reagiert falsch'; exit 1 }
+          [N]::Click($h, 180, 16)
           $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
           $shot = New-Object Drawing.Bitmap $b.Width, $b.Height
           [Drawing.Graphics]::FromImage($shot).CopyFromScreen(0, 0, 0, 0, $shot.Size)
           $shot.Save("$pwd\selbsttest\7-windows.jpg", [Drawing.Imaging.ImageFormat]::Jpeg)
-          $null = $p.CloseMainWindow(); if (!$p.WaitForExit(10000)) { 'Schließt nicht'; exit 1 }
+          [N]::Click($h, 400, 16)
+          [N]::Click($h, -67, 16)
+          [Drawing.Graphics]::FromImage($shot).CopyFromScreen(0, 0, 0, 0, $shot.Size)
+          $shot.Save("$pwd\selbsttest\8-windows-klein.jpg", [Drawing.Imaging.ImageFormat]::Jpeg)
+          [N]::Click($h, -20, 16); if (!$p.WaitForExit(10000)) { 'Schließt nicht'; exit 1 }
           Start-Process "$dir\unins000.exe" '/VERYSILENT' -Wait
           Start-Sleep 3
-          if (Test-Path "$dir\vid-f.exe") { 'Deinstallation unvollständig'; exit 1 }
+          if (Test-Path "$dir\Kadr.exe") { 'Deinstallation unvollständig'; exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: selbsttest, path: selbsttest }
       - uses: actions/upload-artifact@v4
-        with: { name: vid-f, path: out, compression-level: 0 }
+        with: { name: kadr, path: out, compression-level: 0 }
 
   release:
     needs: [tests, app]
@@ -103,9 +132,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: vid-f, path: out }
+        with: { name: kadr, path: out }
       - name: Veröffentlichen, wenn es diese Version noch nicht gibt
         run: |
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
           if gh release view "v$V" > /dev/null 2>&1; then echo "v$V gibt es schon."; exit 0; fi
-          gh release create "v$V" out/* --target "$GITHUB_SHA" --title "vid-f $V" --notes "Für Windows 10 und 11 (64 Bit). Setup installiert ohne Adminrechte, das Zip läuft ohne Installation. Das Programm ist nicht signiert: Meldet sich Windows SmartScreen, auf \"Weitere Informationen\" und \"Trotzdem ausführen\" klicken."
+          gh release create "v$V" out/* --target "$GITHUB_SHA" --title "Kadr $V" --notes "Für Windows 10 und 11 (64 Bit). Setup installiert ohne Adminrechte, das Zip läuft ohne Installation. Das Programm ist nicht signiert: Meldet sich Windows SmartScreen, auf \"Weitere Informationen\" und \"Trotzdem ausführen\" klicken."

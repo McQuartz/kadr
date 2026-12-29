@@ -28,7 +28,7 @@ public static unsafe class FF
             try { ffmpeg.av_log_set_level(ffmpeg.AV_LOG_FATAL); }
             catch (Exception e) when (e is NotSupportedException or DllNotFoundException)
             {
-                throw new VideoException("Der Ordner „ffmpeg“ neben dem Programm fehlt oder ist unvollständig. Bitte vid-f neu installieren.");
+                throw new VideoException("Der Ordner „ffmpeg“ neben dem Programm fehlt oder ist unvollständig. Bitte Kadr neu installieren.");
             }
             _ready = true;
         }

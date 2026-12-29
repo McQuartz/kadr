@@ -1,17 +1,76 @@
 <Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="VidF.App.App" Name="vid-f" RequestedThemeVariant="Dark">
+             x:Class="VidF.App.App" Name="Kadr" RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="Gap">#0e0e0f</SolidColorBrush>
-    <SolidColorBrush x:Key="Panel">#1f1f20</SolidColorBrush>
-    <SolidColorBrush x:Key="Head">#272728</SolidColorBrush>
-    <SolidColorBrush x:Key="Field">#141415</SolidColorBrush>
-    <SolidColorBrush x:Key="Line">#343436</SolidColorBrush>
-    <SolidColorBrush x:Key="Hover">#333335</SolidColorBrush>
-    <SolidColorBrush x:Key="Ink">#d2d2d3</SolidColorBrush>
-    <SolidColorBrush x:Key="Dim">#9a9a9c</SolidColorBrush>
-    <SolidColorBrush x:Key="Blue">#5aa7f0</SolidColorBrush>
-    <SolidColorBrush x:Key="Red">#e8493f</SolidColorBrush>
-    <SolidColorBrush x:Key="Flag">#d9b23c</SolidColorBrush>
+    <ResourceDictionary>
+    <ResourceDictionary.ThemeDictionaries>
+      <ResourceDictionary x:Key="Dark">
+        <SolidColorBrush x:Key="Gap">#0e0e0f</SolidColorBrush>
+        <SolidColorBrush x:Key="Panel">#1f1f20</SolidColorBrush>
+        <SolidColorBrush x:Key="Head">#272728</SolidColorBrush>
+        <SolidColorBrush x:Key="Field">#141415</SolidColorBrush>
+        <SolidColorBrush x:Key="Stage">#141415</SolidColorBrush>
+        <SolidColorBrush x:Key="Line">#343436</SolidColorBrush>
+        <SolidColorBrush x:Key="Hover">#333335</SolidColorBrush>
+        <SolidColorBrush x:Key="Ink">#d2d2d3</SolidColorBrush>
+        <SolidColorBrush x:Key="Strong">#ffffff</SolidColorBrush>
+        <SolidColorBrush x:Key="Dim">#9a9a9c</SolidColorBrush>
+        <SolidColorBrush x:Key="Blue">#5aa7f0</SolidColorBrush>
+        <SolidColorBrush x:Key="Red">#e8493f</SolidColorBrush>
+        <SolidColorBrush x:Key="Flag">#d9b23c</SolidColorBrush>
+        <SolidColorBrush x:Key="Clip">#3a4a5c</SolidColorBrush>
+        <SolidColorBrush x:Key="ClipHead">#4a5f77</SolidColorBrush>
+        <SolidColorBrush x:Key="Knob">#303032</SolidColorBrush>
+        <SolidColorBrush x:Key="Pressed">#3b3b3e</SolidColorBrush>
+        <SolidColorBrush x:Key="Selected">#3a3a3d</SolidColorBrush>
+        <SolidColorBrush x:Key="SelectedHover">#424246</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderThumbBackground">#b4b4b6</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#e4e4e6</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPressed">#ffffff</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackValueFill">#5a5a5d</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver">#5a5a5d</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackValueFillPressed">#5a5a5d</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackFill">#3c3c3f</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackFillPointerOver">#3c3c3f</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackFillPressed">#3c3c3f</SolidColorBrush>
+        <SolidColorBrush x:Key="CaptionButtonForeground">#d2d2d3</SolidColorBrush>
+        <SolidColorBrush x:Key="CaptionButtonBackground">#3b3b3e</SolidColorBrush>
+        <SolidColorBrush x:Key="CaptionButtonBorderBrush">#4a4a4d</SolidColorBrush>
+      </ResourceDictionary>
+      <ResourceDictionary x:Key="Light">
+        <SolidColorBrush x:Key="Gap">#bdbdc1</SolidColorBrush>
+        <SolidColorBrush x:Key="Panel">#f1f1f2</SolidColorBrush>
+        <SolidColorBrush x:Key="Head">#e3e3e5</SolidColorBrush>
+        <SolidColorBrush x:Key="Field">#ffffff</SolidColorBrush>
+        <SolidColorBrush x:Key="Stage">#d4d4d7</SolidColorBrush>
+        <SolidColorBrush x:Key="Line">#bcbcc0</SolidColorBrush>
+        <SolidColorBrush x:Key="Hover">#d9d9dc</SolidColorBrush>
+        <SolidColorBrush x:Key="Ink">#212123</SolidColorBrush>
+        <SolidColorBrush x:Key="Strong">#000000</SolidColorBrush>
+        <SolidColorBrush x:Key="Dim">#5c5c61</SolidColorBrush>
+        <SolidColorBrush x:Key="Blue">#1b69b6</SolidColorBrush>
+        <SolidColorBrush x:Key="Red">#d6362c</SolidColorBrush>
+        <SolidColorBrush x:Key="Flag">#e0a100</SolidColorBrush>
+        <SolidColorBrush x:Key="Clip">#7d98b5</SolidColorBrush>
+        <SolidColorBrush x:Key="ClipHead">#4f7196</SolidColorBrush>
+        <SolidColorBrush x:Key="Knob">#dadadd</SolidColorBrush>
+        <SolidColorBrush x:Key="Pressed">#cbcbcf</SolidColorBrush>
+        <SolidColorBrush x:Key="Selected">#cddbea</SolidColorBrush>
+        <SolidColorBrush x:Key="SelectedHover">#c0d2e5</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderThumbBackground">#6b6b70</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#4a4a4e</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderThumbBackgroundPressed">#2a2a2d</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackValueFill">#98989d</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver">#98989d</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackValueFillPressed">#98989d</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackFill">#c0c0c4</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackFillPointerOver">#c0c0c4</SolidColorBrush>
+        <SolidColorBrush x:Key="SliderTrackFillPressed">#c0c0c4</SolidColorBrush>
+        <SolidColorBrush x:Key="CaptionButtonForeground">#212123</SolidColorBrush>
+        <SolidColorBrush x:Key="CaptionButtonBackground">#d2d2d6</SolidColorBrush>
+        <SolidColorBrush x:Key="CaptionButtonBorderBrush">#c2c2c7</SolidColorBrush>
+      </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+    <x:Double x:Key="CaptionButtonHeight">32</x:Double>
     <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
     <CornerRadius x:Key="OverlayCornerRadius">3</CornerRadius>
     <x:Double x:Key="ControlContentThemeFontSize">12</x:Double>
@@ -25,24 +84,17 @@
     <GridLength x:Key="SliderPreContentMargin">5</GridLength>
     <GridLength x:Key="SliderPostContentMargin">5</GridLength>
     <CornerRadius x:Key="SliderThumbCornerRadius">1</CornerRadius>
-    <SolidColorBrush x:Key="SliderThumbBackground">#b4b4b6</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#e4e4e6</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderThumbBackgroundPressed">#ffffff</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderTrackValueFill">#5a5a5d</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver">#5a5a5d</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderTrackValueFillPressed">#5a5a5d</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderTrackFill">#3c3c3f</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderTrackFillPointerOver">#3c3c3f</SolidColorBrush>
-    <SolidColorBrush x:Key="SliderTrackFillPressed">#3c3c3f</SolidColorBrush>
     <Thickness x:Key="TextControlThemePadding">6,3,6,3</Thickness>
     <Thickness x:Key="ComboBoxPadding">6,3,0,3</Thickness>
+    </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme DensityStyle="Compact">
       <FluentTheme.Palettes>
         <ColorPaletteResources x:Key="Dark" Accent="#3d8bd9" RegionColor="#1f1f20" />
+        <ColorPaletteResources x:Key="Light" Accent="#2f78c0" RegionColor="#f1f1f2" />
       </FluentTheme.Palettes>
     </FluentTheme>
-    <StyleInclude Source="avares://vid-f/Theme.axaml" />
+    <StyleInclude Source="avares://Kadr/Theme.axaml" />
   </Application.Styles>
 </Application>

@@ -1,11 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="using:VidF.App"
-        x:Class="VidF.App.MainWindow" Title="vid-f" Width="1440" Height="880" MinWidth="1000" MinHeight="560"
-        WindowStartupLocation="CenterScreen" DragDrop.AllowDrop="True" Icon="avares://vid-f/Assets/vid-f.ico">
+        x:Class="VidF.App.MainWindow" Title="Kadr" Width="1440" Height="880" MinWidth="1000" MinHeight="560"
+        WindowStartupLocation="CenterScreen" DragDrop.AllowDrop="True" Icon="avares://Kadr/Assets/kadr.ico"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="32"
+        WindowDrawnDecorations.TitleBarDecorations="MinimizeButton,MaximizeButton,CloseButton">
   <Panel>
   <Grid RowDefinitions="Auto,*,Auto">
-    <Border Classes="panel" Height="28">
+    <Border Classes="panel" Height="32" WindowDecorationProperties.ElementRole="TitleBar">
       <Grid ColumnDefinitions="Auto,*,Auto">
-        <Menu Name="MainMenu" Height="28" Background="Transparent">
+        <Menu Name="MainMenu" Height="32" Background="Transparent" WindowDecorationProperties.ElementRole="User">
           <MenuItem Header="_Datei">
             <MenuItem Header="Videos öffnen …" Name="MOpen" InputGesture="Ctrl+O" />
             <MenuItem Header="Video schließen" Name="MClose" InputGesture="Ctrl+W" />
@@ -35,10 +37,13 @@
             <MenuItem Header="100 %" Name="M100" InputGesture="Ctrl+D1" />
             <MenuItem Header="Ganzes Video in der Timeline" Name="MAll" />
             <MenuItem Header="Einzelne Frames in der Timeline" Name="MFrames" />
+            <Separator />
+            <MenuItem Header="Dunkel" Name="MDark" ToggleType="Radio" GroupName="design" />
+            <MenuItem Header="Hell" Name="MLight" ToggleType="Radio" GroupName="design" />
           </MenuItem>
-          <MenuItem Header="_Hilfe"><MenuItem Header="Tastenkürzel" Name="MKeys" InputGesture="F1" /><MenuItem Header="Über vid-f" Name="MAbout" /></MenuItem>
+          <MenuItem Header="_Hilfe"><MenuItem Header="Tastenkürzel" Name="MKeys" InputGesture="F1" /><MenuItem Header="Über Kadr" Name="MAbout" /></MenuItem>
         </Menu>
-        <TextBlock Name="TitleText" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="dim" IsHitTestVisible="False" />
+        <TextBlock Name="TitleText" Text="Kadr" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="dim" IsHitTestVisible="False" />
       </Grid>
     </Border>
 
@@ -53,7 +58,7 @@
             <ListBox Grid.Row="1" Name="Media" Margin="0,4">
               <ListBox.ItemTemplate><DataTemplate x:DataType="l:MediaItem">
                 <Grid ColumnDefinitions="64,*,Auto" Margin="0,2">
-                  <Border Width="64" Height="36" Background="{StaticResource Gap}"><Image Source="{Binding Thumb}" Stretch="Uniform" /></Border>
+                  <Border Width="64" Height="36" Background="{DynamicResource Gap}"><Image Source="{Binding Thumb}" Stretch="Uniform" /></Border>
                   <StackPanel Grid.Column="1" Margin="8,0,4,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
                     <TextBlock Text="{Binding Detail}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
@@ -69,7 +74,7 @@
             <ListBox Grid.Row="3" Name="Marks" Margin="0,4">
               <ListBox.ItemTemplate><DataTemplate x:DataType="l:MarkItem">
                 <Grid ColumnDefinitions="64,*,Auto" Background="Transparent">
-                  <Border Width="64" Height="36" Background="{StaticResource Gap}"><Image Source="{Binding Thumb}" Stretch="Uniform" /></Border>
+                  <Border Width="64" Height="36" Background="{DynamicResource Gap}"><Image Source="{Binding Thumb}" Stretch="Uniform" /></Border>
                   <StackPanel Grid.Column="1" Margin="8,0,4,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Number}" />
                     <TextBlock Text="{Binding Time}" Classes="dim" FontSize="11" />
@@ -113,7 +118,7 @@
           <Border Grid.Row="2" Classes="panel" Padding="8,4">
             <Grid ColumnDefinitions="*,Auto,*" Name="TransportBar">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox Name="TimeBox" Width="112" FontSize="15" Height="28" Padding="6,3" Foreground="{StaticResource Blue}" BorderBrush="Transparent" Background="Transparent"
+                <TextBox Name="TimeBox" Width="112" FontSize="15" Height="28" Padding="6,3" Foreground="{DynamicResource Blue}" BorderBrush="Transparent" Background="Transparent"
                          ToolTip.Tip="Timecode, Zeit, Framenummer oder +10 eintippen, dann Enter (Strg+G)" AutomationProperties.Name="Position" />
                 <TextBlock Name="FrameText" VerticalAlignment="Center" />
               </StackPanel>
@@ -125,7 +130,7 @@
                 <Button Classes="icon" Name="BNext" Focusable="False" ToolTip.Tip="Ein Frame vor (→)" AutomationProperties.Name="Ein Frame vor"><PathIcon Data="M5 0v14L13 7z M1 0h2v14H1z" /></Button>
                 <Button Classes="icon" Name="BNext10" Focusable="False" ToolTip.Tip="10 Frames vor (Umschalt+→)" AutomationProperties.Name="10 Frames vor"><PathIcon Data="M0 0v14L7 7z M7 0v14L14 7z" /></Button>
                 <Button Classes="icon" Name="BCutNext" Focusable="False" ToolTip.Tip="Nächster Schnitt (Bild ab)" AutomationProperties.Name="Nächster Schnitt"><PathIcon Data="M2 0v14L11 7z M12 0h2v14h-2z" /></Button>
-                <Border Width="1" Margin="6,4" Background="{StaticResource Line}" />
+                <Border Width="1" Margin="6,4" Background="{DynamicResource Line}" />
                 <Button Classes="icon" Name="BIn" Focusable="False" ToolTip.Tip="Bereich beginnt hier (I)" AutomationProperties.Name="Bereichsanfang"><PathIcon Data="M9 0v2H8Q6 2 6 5T4 7Q6 7 6 9T8 12h1v2H7Q4 14 4 10T1 8V6Q4 6 4 4T7 0z" /></Button>
                 <Button Classes="icon" Name="BOut" Focusable="False" ToolTip.Tip="Bereich endet hier (O)" AutomationProperties.Name="Bereichsende"><PathIcon Data="M1 0v2h1Q4 2 4 5T6 7Q4 7 4 9T2 12H1v2h2Q6 14 6 10T9 8V6Q6 6 6 4T3 0z" /></Button>
                 <ToggleButton Classes="icon" Name="BMark" Focusable="False" ToolTip.Tip="Frame markieren (M)" AutomationProperties.Name="Frame markieren"><PathIcon Data="M2 0h10v8l-5 6l-5-6z" /></ToggleButton>
@@ -184,7 +189,7 @@
                 </Expander>
               </StackPanel>
             </ScrollViewer>
-            <Border Grid.Row="2" BorderBrush="{StaticResource Gap}" BorderThickness="0,2,0,0" Padding="10,8">
+            <Border Grid.Row="2" BorderBrush="{DynamicResource Gap}" BorderThickness="0,2,0,0" Padding="10,8">
               <StackPanel Spacing="6">
                 <TextBlock Name="EInfo" Classes="dim" TextWrapping="Wrap" />
                 <ProgressBar Name="EBar" Minimum="0" Maximum="1" IsVisible="False" />
@@ -227,7 +232,7 @@
     </Border>
   </Grid>
 
-  <Border Name="Empty" Background="{StaticResource Panel}" Margin="0,31,0,37">
+  <Border Name="Empty" Background="{DynamicResource Panel}" Margin="0,35,0,37">
     <Grid HorizontalAlignment="Center" VerticalAlignment="Center" RowDefinitions="Auto,Auto,Auto" >
       <TextBlock FontSize="20" Text="Zieh ein Video hier rein" HorizontalAlignment="Center" />
       <TextBlock Grid.Row="1" Classes="dim" Margin="0,8,0,18" Text="MP4, MOV, MKV, WebM, AVI und fast alles andere. Mehrere auf einmal gehen auch." />
@@ -235,10 +240,10 @@
     </Grid>
   </Border>
   <Border Name="Overlay" Background="#c00e0e0f" IsVisible="False">
-    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Padding="22,18">
+    <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Padding="22,18">
       <StackPanel Spacing="14"><TextBlock Name="OverlayTitle" FontSize="15" FontWeight="Medium" /><SelectableTextBlock Name="OverlayText" TextWrapping="Wrap" LineHeight="19" /><Button Name="OverlayClose" Classes="main" HorizontalAlignment="Right" Padding="16,0" Content="Schließen" /></StackPanel>
     </Border>
   </Border>
-  <Border Name="DropHint" IsVisible="False" IsHitTestVisible="False" BorderBrush="{StaticResource Blue}" BorderThickness="3" Background="#605aa7f0" />
+  <Border Name="DropHint" IsVisible="False" IsHitTestVisible="False" BorderBrush="{DynamicResource Blue}" BorderThickness="3" Background="#605aa7f0" />
   </Panel>
 </Window>

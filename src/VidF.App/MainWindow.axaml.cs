@@ -10,7 +10,9 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using VidF.Core;
 
 namespace VidF.App;
@@ -68,6 +70,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SetTheme(_settings.Light);
+        ActualThemeVariantChanged += (_, _) =>
+        {
+            Drawing.LoadColors(ActualThemeVariant);
+            foreach (var v in this.GetVisualDescendants()) v.InvalidateVisual();
+        };
         Media.ItemsSource = _media;
         Line.Images = Tiles.Images = _images;
         Tiles.Bar = TileBar;
@@ -87,6 +95,7 @@ public partial class MainWindow : Window
         Menu(MIn, () => SetRange(true)); Menu(MOut, () => SetRange(false)); On(BIn, () => SetRange(true)); On(BOut, () => SetRange(false)); Menu(MClearRange, ClearRange);
         Menu(MGoto, FocusTime); Menu(MFit, () => View.SetZoom(0)); Menu(M100, () => View.SetZoom(1));
         Menu(MAll, ShowAll); On(BAll, ShowAll); Menu(MFrames, ShowFrames); On(BSingle, ShowFrames);
+        Menu(MDark, () => ChooseTheme(false)); Menu(MLight, () => ChooseTheme(true));
         Menu(MKeys, ShowKeys); Menu(MAbout, ShowAbout);
         On(BZoom, () => View.SetZoom(View.IsFit ? 1 : 0));
         On(BBack, () => StepBy(-1)); On(BNext, () => StepBy(1)); On(BBack10, () => StepBy(-10)); On(BNext10, () => StepBy(10));
@@ -158,6 +167,17 @@ public partial class MainWindow : Window
         box.LostFocus += (_, _) => apply();
         box.GotFocus += (_, _) => Dispatcher.UIThread.Post(box.SelectAll);
     }
+
+    /// <summary>Auch der Rahmen der Dialoge folgt, deshalb gilt das Design für die ganze App.</summary>
+    internal void SetTheme(bool light)
+    {
+        var theme = light ? ThemeVariant.Light : ThemeVariant.Dark;
+        Drawing.LoadColors(theme);
+        Application.Current!.RequestedThemeVariant = theme;
+        MLight.IsChecked = light; MDark.IsChecked = !light;
+    }
+
+    void ChooseTheme(bool light) { SetTheme(light); _settings.Light = light; _settings.Save(); }
 
     void ShowEmpty() => Empty.IsVisible = _media.Count == 0;
     void Say(string text) => Status.Text = text;
@@ -247,7 +267,7 @@ public partial class MainWindow : Window
         View.SetZoom(0);
         Line.Session = Tiles.Session = s;
         Line.SetView(s.ViewStart, s.ViewSpan);
-        Title = s.Name + " – vid-f";
+        Title = s.Name + " – Kadr";
         TitleText.Text = s.Name;
         ClipTitle.Text = s.Name;
         TotalText.Text = $"{s.Time.Format(s.Count - 1)}   {s.Count.ToString("N0", Drawing.De)} Frames";
@@ -280,7 +300,7 @@ public partial class MainWindow : Window
         View.Show(null); View.FullSize = default;
         // Analyse und Export arbeiten mit eigenen Decodern, das Verzeichnis selbst bleibt gültig.
         s.Dispose();
-        Title = "vid-f"; TitleText.Text = ClipTitle.Text = TotalText.Text = FrameText.Text = TimeBox.Text = "";
+        Title = TitleText.Text = "Kadr"; ClipTitle.Text = TotalText.Text = FrameText.Text = TimeBox.Text = "";
         Marks.ItemsSource = null; Say("");
         if (_media.Where(m => m.Session != null).ElementAtOrDefault(Math.Min(i, _media.Count - 1)) is { } next) Select(next);
         ShowEmpty(); UpdateExport();
@@ -758,7 +778,7 @@ public partial class MainWindow : Window
     void SetFolder(string path)
     {
         if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
-            path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) is { Length: > 0 } p ? p : Path.GetTempPath(), "vid-f");
+            path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures) is { Length: > 0 } p ? p : Path.GetTempPath(), "Kadr");
         _exportFolder = path;
         EFolder.Text = path;
         ToolTip.SetTip(BFolder, path);
@@ -868,7 +888,7 @@ public partial class MainWindow : Window
         F2 F3 F4   Einzelbild, Raster, Vergleich
         """);
 
-    void ShowAbout() => Message("vid-f 1.0", """
+    void ShowAbout() => Message("Kadr " + typeof(App).Assembly.GetName().Version!.ToString(3), """
         Jeden Frame eines Videos ansehen und exportieren.
 
         Diese Software nutzt Bibliotheken des FFmpeg-Projekts unter der LGPLv3, außerdem Avalonia, SkiaSharp (MIT) und FFmpeg.AutoGen (LGPL). Die Lizenztexte liegen im Programmordner.

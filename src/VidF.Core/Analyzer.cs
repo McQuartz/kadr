@@ -71,7 +71,7 @@ public sealed class Analysis
     }
 
     public static string CacheFolder { get; set; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "vid-f", "analyse");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kadr", "analyse");
 
     /// <summary>Speichert das Ergebnis, damit dasselbe Video nicht zweimal untersucht wird. Fehler sind hier egal.</summary>
     public void Save(VideoInfo info)

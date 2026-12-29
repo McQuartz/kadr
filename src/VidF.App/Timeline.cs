@@ -185,12 +185,12 @@ public sealed class Timeline : Control
             wanted.Add(show);
             double left = X(f), right = Math.Min(X(s.Count), left + width);
             var box = new Rect(left, film.Y, Math.Max(1, right - left - 1), film.Height);
-            if (step == 1 && width > ideal * 1.3) { g.FillRectangle(Drawing.Field, box); }
+            if (step == 1 && width > ideal * 1.3) { g.FillRectangle(Drawing.Stage, box); }
             if (Images.Get(s.Thumbs, show) is { } img)
             {
                 if (step == 1 && width > ideal * 1.3) Drawing.Contain(g, img, box); else Drawing.Cover(g, img, box);
             }
-            else g.FillRectangle(Drawing.Field, box);
+            else g.FillRectangle(Drawing.Stage, box);
             if (step == 1 && s.Duplicates is { } d && d[f]) g.FillRectangle(new SolidColorBrush(Colors.Black, 0.55), box);
         }
         Announce(wanted, s.Frame);

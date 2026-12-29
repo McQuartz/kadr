@@ -7,7 +7,7 @@ using VidF.Core;
 
 namespace VidF.App;
 
-/// <summary>Fährt die echte Oberfläche durch: vid-f --selftest video.mp4 ausgabeordner. Rückgabe 0 heißt alles gut.</summary>
+/// <summary>Fährt die echte Oberfläche durch: Kadr --selftest video.mp4 ausgabeordner. Rückgabe 0 heißt alles gut.</summary>
 static class SelfTest
 {
     static readonly List<string> Log = [];
@@ -90,6 +90,13 @@ static class SelfTest
             w.Find<Viewer>("View")!.SetZoom(20);
             await Shot(w, "6-pixel");
             w.Find<Viewer>("View")!.SetZoom(0);
+
+            w.SetTheme(true);
+            await Shot(w, "7-hell");
+            w.Find<RadioButton>("PGrid")!.IsChecked = true;
+            await Shot(w, "8-hell-raster");
+            w.Find<RadioButton>("PSingle")!.IsChecked = true;
+            w.SetTheme(false);
 
             foreach (var f in Enum.GetValues<ExportFormat>())
             {

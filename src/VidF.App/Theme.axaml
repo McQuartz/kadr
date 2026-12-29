@@ -3,21 +3,21 @@
     <Setter Property="FontFamily" Value="fonts:Inter#Inter" />
     <Setter Property="FontSize" Value="12" />
     <Setter Property="FontFeatures" Value="tnum" />
-    <Setter Property="Foreground" Value="{StaticResource Ink}" />
-    <Setter Property="Background" Value="{StaticResource Gap}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="Background" Value="{DynamicResource Gap}" />
   </Style>
-  <Style Selector="TextBlock.dim"><Setter Property="Foreground" Value="{StaticResource Dim}" /></Style>
+  <Style Selector="TextBlock.dim"><Setter Property="Foreground" Value="{DynamicResource Dim}" /></Style>
   <Style Selector="TextBlock.label">
-    <Setter Property="Foreground" Value="{StaticResource Dim}" />
+    <Setter Property="Foreground" Value="{DynamicResource Dim}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="TextBlock.value">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="HorizontalAlignment" Value="Right" />
   </Style>
-  <Style Selector="Border.panel"><Setter Property="Background" Value="{StaticResource Panel}" /></Style>
+  <Style Selector="Border.panel"><Setter Property="Background" Value="{DynamicResource Panel}" /></Style>
   <Style Selector="Border.head">
-    <Setter Property="Background" Value="{StaticResource Head}" />
+    <Setter Property="Background" Value="{DynamicResource Head}" />
     <Setter Property="Height" Value="26" />
     <Setter Property="Padding" Value="10,0,6,0" />
   </Style>
@@ -29,7 +29,7 @@
     <Setter Property="Padding" Value="8,0" />
     <Setter Property="Height" Value="24" />
     <Setter Property="MinWidth" Value="26" />
-    <Setter Property="Background" Value="#303032" />
+    <Setter Property="Background" Value="{DynamicResource Knob}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -49,13 +49,13 @@
   <Style Selector="Button.main"><Setter Property="Background" Value="#2f78c0" /><Setter Property="Foreground" Value="White" /></Style>
   <Style Selector="Button.main:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#3a88d4" /><Setter Property="Foreground" Value="White" /></Style>
   <Style Selector="ToggleButton:checked /template/ ContentPresenter">
-    <Setter Property="Background" Value="#3b3b3e" /><Setter Property="Foreground" Value="{StaticResource Blue}" />
+    <Setter Property="Background" Value="{DynamicResource Pressed}" /><Setter Property="Foreground" Value="{DynamicResource Blue}" />
   </Style>
-  <Style Selector="ToggleButton:checked PathIcon"><Setter Property="Foreground" Value="{StaticResource Blue}" /></Style>
+  <Style Selector="ToggleButton:checked PathIcon"><Setter Property="Foreground" Value="{DynamicResource Blue}" /></Style>
 
   <Style Selector="RadioButton.page">
     <Setter Property="Height" Value="34" /><Setter Property="MinWidth" Value="104" />
-    <Setter Property="Foreground" Value="{StaticResource Dim}" />
+    <Setter Property="Foreground" Value="{DynamicResource Dim}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border Background="Transparent" BorderThickness="0,2,0,0" BorderBrush="Transparent" Name="b">
@@ -64,29 +64,30 @@
       </ControlTemplate>
     </Setter>
   </Style>
-  <Style Selector="RadioButton.page:pointerover"><Setter Property="Foreground" Value="{StaticResource Ink}" /></Style>
-  <Style Selector="RadioButton.page:checked"><Setter Property="Foreground" Value="White" /></Style>
+  <Style Selector="RadioButton.page:pointerover"><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
+  <Style Selector="RadioButton.page:checked"><Setter Property="Foreground" Value="{DynamicResource Strong}" /></Style>
   <Style Selector="RadioButton.page:checked /template/ Border#b">
-    <Setter Property="BorderBrush" Value="{StaticResource Red}" /><Setter Property="Background" Value="{StaticResource Head}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Red}" /><Setter Property="Background" Value="{DynamicResource Head}" />
   </Style>
-  <Style Selector="RadioButton.page:focus-visible /template/ Border#b"><Setter Property="BorderBrush" Value="{StaticResource Blue}" /></Style>
+  <Style Selector="RadioButton.page:focus-visible /template/ Border#b"><Setter Property="BorderBrush" Value="{DynamicResource Blue}" /></Style>
 
   <Style Selector="TextBox">
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Dim}" />
     <Setter Property="FontSize" Value="12" /><Setter Property="MinHeight" Value="24" /><Setter Property="Height" Value="24" />
-    <Setter Property="Padding" Value="6,3" /><Setter Property="Background" Value="{StaticResource Field}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="Padding" Value="6,3" /><Setter Property="Background" Value="{DynamicResource Field}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="ComboBox">
     <Setter Property="FontSize" Value="12" /><Setter Property="MinHeight" Value="24" /><Setter Property="Height" Value="24" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="Background" Value="{StaticResource Field}" />
-    <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="Background" Value="{DynamicResource Field}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
   </Style>
   <Style Selector="CheckBox"><Setter Property="FontSize" Value="12" /><Setter Property="MinHeight" Value="24" /></Style>
   <Style Selector="ListBox"><Setter Property="Background" Value="Transparent" /></Style>
   <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8,4" /><Setter Property="MinHeight" Value="0" /></Style>
-  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3a3a3d" /></Style>
-  <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#424246" /></Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Selected}" /></Style>
+  <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SelectedHover}" /></Style>
   <Style Selector="MenuItem"><Setter Property="FontSize" Value="12" /></Style>
   <Style Selector="Expander">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -97,18 +98,18 @@
                         IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" Name="h">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <PathIcon Name="arrow" Width="8" Height="8" Data="M2 0L8 5L2 10z" />
-              <TextBlock Text="{TemplateBinding Header}" FontWeight="Medium" Foreground="{StaticResource Ink}" />
+              <TextBlock Text="{TemplateBinding Header}" FontWeight="Medium" Foreground="{DynamicResource Ink}" />
             </StackPanel>
           </ToggleButton>
           <ContentPresenter Name="c" Content="{TemplateBinding Content}" IsVisible="{TemplateBinding IsExpanded}" Margin="10,6,10,12" />
-          <Border Height="1" Background="{StaticResource Gap}" />
+          <Border Height="1" Background="{DynamicResource Gap}" />
         </StackPanel>
       </ControlTemplate>
     </Setter>
   </Style>
   <Style Selector="Expander:expanded /template/ PathIcon#arrow"><Setter Property="RenderTransform" Value="rotate(90deg)" /></Style>
-  <Style Selector="Expander /template/ ToggleButton#h"><Setter Property="Background" Value="{StaticResource Head}" /></Style>
-  <Style Selector="Expander /template/ ToggleButton#h:checked /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource Head}" /></Style>
-  <Style Selector="GridSplitter"><Setter Property="Background" Value="{StaticResource Gap}" /><Setter Property="MinWidth" Value="3" /><Setter Property="MinHeight" Value="3" /></Style>
+  <Style Selector="Expander /template/ ToggleButton#h"><Setter Property="Background" Value="{DynamicResource Head}" /></Style>
+  <Style Selector="Expander /template/ ToggleButton#h:checked /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource Head}" /></Style>
+  <Style Selector="GridSplitter"><Setter Property="Background" Value="{DynamicResource Gap}" /><Setter Property="MinWidth" Value="3" /><Setter Property="MinHeight" Value="3" /></Style>
   <Style Selector="ProgressBar"><Setter Property="Height" Value="3" /><Setter Property="MinHeight" Value="3" /><Setter Property="MinWidth" Value="0" /></Style>
 </Styles>

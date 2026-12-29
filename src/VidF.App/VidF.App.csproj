@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>vid-f</AssemblyName>
+    <AssemblyName>Kadr</AssemblyName>
     <RootNamespace>VidF.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -16,5 +16,5 @@
     <ProjectReference Include="..\VidF.Core\VidF.Core.csproj" />
   </ItemGroup>
   <ItemGroup><AvaloniaResource Include="Assets\**" /></ItemGroup>
-  <PropertyGroup><ApplicationIcon>Assets\vid-f.ico</ApplicationIcon></PropertyGroup>
+  <PropertyGroup><ApplicationIcon>Assets\kadr.ico</ApplicationIcon></PropertyGroup>
 </Project>

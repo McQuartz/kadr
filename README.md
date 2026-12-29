@@ -1,8 +1,8 @@
-# vid-f
+# Kadr
 
 Windows-Programm, das jedes einzelne Frame eines Videos zeigt und ausgewählte Frames exportiert. Auch lange Videos bleiben flüssig, weil nie das ganze Video im Speicher liegt.
 
-![Hauptfenster](docs/vid-f.png)
+![Hauptfenster](docs/kadr.png)
 
 ## Installieren
 
@@ -30,6 +30,8 @@ Unter [Releases](https://github.com/McQuartz/vid-f/releases/latest) liegen ein S
 
 F1 zeigt alle Tasten im Programm.
 
+Dunkel ist Standard, unter Ansicht gibt es auch ein helles Design.
+
 ## Entwickeln
 
 Gebraucht werden das .NET-10-SDK und ein FFmpeg-8.1-Build mit DLLs. `VIDF_FFMPEG` zeigt auf dessen `bin`-Ordner, unter Linux auf `lib`. Die Tests brauchen zusätzlich ein `ffmpeg` mit x264 und x265 im Pfad oder in `VIDF_TEST_FFMPEG`.
@@ -37,7 +39,7 @@ Gebraucht werden das .NET-10-SDK und ein FFmpeg-8.1-Build mit DLLs. `VIDF_FFMPEG
 ```
 dotnet run --project src/VidF.App
 dotnet test tests/VidF.Tests
-vid-f --selftest video.mp4 ausgabeordner
+Kadr --selftest video.mp4 ausgabeordner
 ```
 
 `src/VidF.Core` enthält Verzeichnis, Decoder, Speicher, Analyse und Export, `src/VidF.App` die Oberfläche. GitHub Actions baut Setup und Zip, installiert das Setup auf einem Windows-Rechner und fährt dort den Selbsttest. Ein Release entsteht, sobald `<Version>` in `Directory.Build.props` erhöht wird.
