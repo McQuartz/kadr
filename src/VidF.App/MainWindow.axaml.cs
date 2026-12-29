@@ -750,7 +750,9 @@ public partial class MainWindow : Window
         if (f.FirstOrDefault()?.TryGetLocalPath() is { } p) { SetFolder(p); UpdateExport(); }
     }
 
-    async void Copy()
+    void Copy() => _ = CopyFrame();
+
+    internal async Task CopyFrame()
     {
         if (_s is not { } s || Clipboard is not { } clip) return;
         int f = s.Frame;
@@ -764,6 +766,8 @@ public partial class MainWindow : Window
             });
             if (bmp == null) { Say("Dieser Frame lässt sich nicht lesen."); return; }
             await clip.SetBitmapAsync(bmp);
+            // Unter Windows bleibt das Bild so auch nach dem Schließen in der Zwischenablage.
+            if (OperatingSystem.IsWindows()) await clip.FlushAsync();
             Say($"Frame {Drawing.Number(f)} liegt in der Zwischenablage.");
         }
         catch (Exception e) { CrashLog.Write(e); Say("Kopieren hat nicht geklappt: " + e.Message); }

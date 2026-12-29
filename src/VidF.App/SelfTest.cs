@@ -100,6 +100,7 @@ static class SelfTest
                 Must(r is { Skipped: 0 } && File.Exists(r.FirstFile) && new FileInfo(r.FirstFile).Length > 500, $"Export {f}: {r?.Written} Datei(en)");
                 Note(Memory());
             }
+            if (OperatingSystem.IsWindows()) await w.CopyFrame();
             using var p = Process.GetCurrentProcess();
             Note($"        Arbeitsspeicher höchstens {p.PeakWorkingSet64 >> 20} MB, Bildspeicher {s.Frames!.CacheBytes >> 20} MB");
             w.Find<ComboBox>("EFormat")!.SelectedIndex = 0;

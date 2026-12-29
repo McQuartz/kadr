@@ -1,7 +1,7 @@
 name: Windows
 on:
   push:
-    branches: [main]
+    branches: [main, pruefung]
   workflow_dispatch:
 permissions:
   contents: write
@@ -72,9 +72,27 @@ jobs:
           Get-Content selbsttest\selbsttest.txt -Encoding utf8
           Get-Content "$env:LOCALAPPDATA\vid-f\fehler.log" -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { "Rückgabe $($p.ExitCode)"; exit 1 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $img = [Windows.Forms.Clipboard]::GetImage()
+          "Zwischenablage nach dem Schließen: $($img.Width)x$($img.Height)"
+          if ($img.Width -ne 1920 -or $img.Height -ne 1080) { exit 1 }
+          # So startet Windows das Programm über "Öffnen mit".
+          $p = Start-Process "$dir\vid-f.exe" '"Prüfvideo äöü.mp4"' -WindowStyle Maximized -PassThru
+          Start-Sleep 12
+          $p.Refresh(); if ($p.HasExited) { 'Programm hat sich beendet'; exit 1 }
+          "Fenstertitel: $($p.MainWindowTitle)"
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = New-Object Drawing.Bitmap $b.Width, $b.Height
+          [Drawing.Graphics]::FromImage($shot).CopyFromScreen(0, 0, 0, 0, $shot.Size)
+          $shot.Save("$pwd\selbsttest\7-windows.jpg", [Drawing.Imaging.ImageFormat]::Jpeg)
+          $null = $p.CloseMainWindow(); if (!$p.WaitForExit(10000)) { 'Schließt nicht'; exit 1 }
           Start-Process "$dir\unins000.exe" '/VERYSILENT' -Wait
           Start-Sleep 3
           if (Test-Path "$dir\vid-f.exe") { 'Deinstallation unvollständig'; exit 1 }
+      - name: Bild ins Protokoll
+        shell: bash
+        run: |
+          echo BILDSTART; base64 -w 4000 selbsttest/7-windows.jpg; echo BILDENDE
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: selbsttest, path: selbsttest }
