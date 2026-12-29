@@ -1,0 +1,97 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: windows-${{ github.ref }}
+env:
+  FFMPEG_BUILDS: https://github.com/BtbN/FFmpeg-Builds/releases/download/latest
+  DOTNET_NOLOGO: true
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: FFmpeg holen
+        shell: bash
+        run: |
+          curl -sfL --retry 3 -o a.zip $FFMPEG_BUILDS/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip
+          curl -sfL --retry 3 -o b.zip $FFMPEG_BUILDS/ffmpeg-n8.1-latest-win64-gpl-8.1.zip
+          7z x -y -oshared a.zip > /dev/null; 7z x -y -ogpl b.zip > /dev/null
+          echo "VIDF_FFMPEG=$(cygpath -w "$(ls -d $PWD/shared/*/bin)")" >> $GITHUB_ENV
+          echo "VIDF_TEST_FFMPEG=$(cygpath -w "$(ls $PWD/gpl/*/bin/ffmpeg.exe)")" >> $GITHUB_ENV
+      - run: dotnet test tests/VidF.Tests -c Release
+
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - name: Programmordner bauen
+        shell: bash
+        run: |
+          set -e
+          V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); echo "V=$V" >> $GITHUB_ENV
+          dotnet publish src/VidF.App -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -p:DebugType=none -o dist/vid-f
+          curl -sfL --retry 3 -o ff.zip $FFMPEG_BUILDS/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip
+          7z x -y -off ff.zip > /dev/null
+          mkdir -p dist/vid-f/ffmpeg dist/vid-f/licenses
+          cp ff/*/bin/*.dll ff/*/bin/ffmpeg.exe dist/vid-f/ffmpeg/
+          cp licenses/* dist/vid-f/licenses/
+          cp README.md dist/vid-f/
+          du -sh dist/vid-f
+      - name: Installer und Zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=$env:V" "/DSource=$pwd\dist\vid-f" "/O$pwd\out" installer\vid-f.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Push-Location dist; 7z a -mx=7 "..\out\vid-f-$env:V-portable.zip" vid-f; Pop-Location
+      - name: Installieren und durchklicken
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process "out\vid-f-$env:V-setup.exe" '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\vid-f"
+          Get-Item "HKCU:\Software\Classes\Applications\vid-f.exe\SupportedTypes" | Select-Object -ExpandProperty Property
+          & "$dir\ffmpeg\ffmpeg.exe" -v error -f lavfi -i "testsrc2=s=1920x1080:r=60:d=5" -f lavfi -i "mandelbrot=s=1920x1080:r=60,trim=duration=5" -f lavfi -i "sine=d=10" -filter_complex "[0:v][1:v]concat=n=2:v=1" -map 2:a -c:v libopenh264 -b:v 12M -g 60 -pix_fmt yuv420p "Prüfvideo äöü.mp4"
+          if ($LASTEXITCODE) { exit 1 }
+          $p = Start-Process "$dir\vid-f.exe" '--selftest','"Prüfvideo äöü.mp4"','selbsttest' -PassThru
+          if (!$p.WaitForExit(240000)) { $p.Kill(); 'Zeit abgelaufen' }
+          Get-Content selbsttest\selbsttest.txt -Encoding utf8
+          Get-Content "$env:LOCALAPPDATA\vid-f\fehler.log" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { "Rückgabe $($p.ExitCode)"; exit 1 }
+          Start-Process "$dir\unins000.exe" '/VERYSILENT' -Wait
+          Start-Sleep 3
+          if (Test-Path "$dir\vid-f.exe") { 'Deinstallation unvollständig'; exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: selbsttest, path: selbsttest }
+      - uses: actions/upload-artifact@v4
+        with: { name: vid-f, path: out, compression-level: 0 }
+
+  release:
+    needs: [tests, app]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: vid-f, path: out }
+      - name: Veröffentlichen, wenn es diese Version noch nicht gibt
+        run: |
+          V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          if gh release view "v$V" > /dev/null 2>&1; then echo "v$V gibt es schon."; exit 0; fi
+          gh release create "v$V" out/* --target "$GITHUB_SHA" --title "vid-f $V" --notes "Für Windows 10 und 11 (64 Bit). Setup installiert ohne Adminrechte, das Zip läuft ohne Installation. Das Programm ist nicht signiert: Meldet sich Windows SmartScreen, auf \"Weitere Informationen\" und \"Trotzdem ausführen\" klicken."

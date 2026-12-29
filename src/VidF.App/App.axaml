@@ -1,0 +1,48 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VidF.App.App" Name="vid-f" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Gap">#0e0e0f</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#1f1f20</SolidColorBrush>
+    <SolidColorBrush x:Key="Head">#272728</SolidColorBrush>
+    <SolidColorBrush x:Key="Field">#141415</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#343436</SolidColorBrush>
+    <SolidColorBrush x:Key="Hover">#333335</SolidColorBrush>
+    <SolidColorBrush x:Key="Ink">#d2d2d3</SolidColorBrush>
+    <SolidColorBrush x:Key="Dim">#9a9a9c</SolidColorBrush>
+    <SolidColorBrush x:Key="Blue">#5aa7f0</SolidColorBrush>
+    <SolidColorBrush x:Key="Red">#e8493f</SolidColorBrush>
+    <SolidColorBrush x:Key="Flag">#d9b23c</SolidColorBrush>
+    <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">3</CornerRadius>
+    <x:Double x:Key="ControlContentThemeFontSize">12</x:Double>
+    <x:Double x:Key="TextControlThemeMinHeight">24</x:Double>
+    <x:Double x:Key="ComboBoxMinHeight">24</x:Double>
+    <x:Double x:Key="CheckBoxHeight">24</x:Double>
+    <x:Double x:Key="CheckBoxMinWidth">0</x:Double>
+    <x:Double x:Key="SliderHorizontalThumbWidth">8</x:Double>
+    <x:Double x:Key="SliderHorizontalThumbHeight">14</x:Double>
+    <x:Double x:Key="SliderHorizontalHeight">24</x:Double>
+    <GridLength x:Key="SliderPreContentMargin">5</GridLength>
+    <GridLength x:Key="SliderPostContentMargin">5</GridLength>
+    <CornerRadius x:Key="SliderThumbCornerRadius">1</CornerRadius>
+    <SolidColorBrush x:Key="SliderThumbBackground">#b4b4b6</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#e4e4e6</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderThumbBackgroundPressed">#ffffff</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackValueFill">#5a5a5d</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver">#5a5a5d</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackValueFillPressed">#5a5a5d</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackFill">#3c3c3f</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackFillPointerOver">#3c3c3f</SolidColorBrush>
+    <SolidColorBrush x:Key="SliderTrackFillPressed">#3c3c3f</SolidColorBrush>
+    <Thickness x:Key="TextControlThemePadding">6,3,6,3</Thickness>
+    <Thickness x:Key="ComboBoxPadding">6,3,0,3</Thickness>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#3d8bd9" RegionColor="#1f1f20" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://vid-f/Theme.axaml" />
+  </Application.Styles>
+</Application>

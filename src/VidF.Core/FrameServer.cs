@@ -21,6 +21,7 @@ public sealed class FrameServer : IDisposable
     readonly Thread _thread;
     volatile int _target = -1;
     volatile int _direction = 1;
+    bool _reduced;
     int _shown = -1;
     long _lastPresent;
     long _cacheBytes;
@@ -28,11 +29,18 @@ public sealed class FrameServer : IDisposable
     public event Action<FrameReady>? Ready;
     public event Action<string>? Failed;
 
+    /// <summary>
+    /// Breite der Vorschau auf dem Bildschirm. In Bewegung reicht diese Größe, das volle Bild folgt beim Stehenbleiben.
+    /// 0 heißt immer volle Größe.
+    /// </summary>
+    public int PreviewWidth { get => _previewWidth; set { if (_previewWidth != value) { _previewWidth = value; _wake.Set(); } } }
+    volatile int _previewWidth;
+
     public long CacheBytes => Interlocked.Read(ref _cacheBytes);
 
-    /// <summary>Ein Achtel des Arbeitsspeichers, mindestens 256 MB und höchstens 1,5 GB.</summary>
+    /// <summary>Ein Zehntel des Arbeitsspeichers, mindestens 256 MB und höchstens 1 GB.</summary>
     public static long DefaultBudget =>
-        Math.Clamp(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 8, 256L << 20, 1536L << 20);
+        Math.Clamp(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 10, 256L << 20, 1L << 30);
 
     public FrameServer(VideoDecoder decoder, long budget)
     {
@@ -63,7 +71,8 @@ public sealed class FrameServer : IDisposable
                 {
                     if (!TryPresent(t)) DecodeTo(t);
                 }
-                else if (t < 0 || !Prefetch(t)) _wake.WaitOne();
+                else if (t >= 0 && _reduced && Environment.TickCount64 - _lastPresent > 100) Refine(t);
+                else if (t < 0 || !Prefetch(t)) _wake.WaitOne(_reduced ? 30 : Timeout.Infinite);
             }
             catch (OperationCanceledException) { }
             catch (Exception e)
@@ -90,8 +99,17 @@ public sealed class FrameServer : IDisposable
 
     void Present(int t, DecodedFrame f, bool approximate)
     {
-        Ready?.Invoke(new FrameReady(t, f.Index, _conv.Convert(f), approximate));
+        int max = _previewWidth;
+        bool small = max > 0 && _dec.Info.Width > max * 1.25;
+        Ready?.Invoke(new FrameReady(t, f.Index, _conv.Convert(f, small ? max : 0, small), approximate));
+        _reduced = small && !approximate;
         _lastPresent = Environment.TickCount64;
+    }
+
+    void Refine(int t)
+    {
+        _reduced = false;
+        if (_cache.Get(Resolve(t)) is { } f) Ready?.Invoke(new FrameReady(t, f.Index, _conv.Convert(f), false));
     }
 
     void Store(DecodedFrame f)

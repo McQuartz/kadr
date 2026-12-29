@@ -15,4 +15,6 @@
   <ItemGroup>
     <ProjectReference Include="..\VidF.Core\VidF.Core.csproj" />
   </ItemGroup>
+  <ItemGroup><AvaloniaResource Include="Assets\**" /></ItemGroup>
+  <PropertyGroup><ApplicationIcon>Assets\vid-f.ico</ApplicationIcon></PropertyGroup>
 </Project>

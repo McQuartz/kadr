@@ -1,0 +1,244 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="using:VidF.App"
+        x:Class="VidF.App.MainWindow" Title="vid-f" Width="1440" Height="880" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen" DragDrop.AllowDrop="True" Icon="avares://vid-f/Assets/vid-f.ico">
+  <Panel>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Classes="panel" Height="28">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Menu Name="MainMenu" Height="28" Background="Transparent">
+          <MenuItem Header="_Datei">
+            <MenuItem Header="Videos öffnen …" Name="MOpen" InputGesture="Ctrl+O" />
+            <MenuItem Header="Video schließen" Name="MClose" InputGesture="Ctrl+W" />
+            <Separator />
+            <MenuItem Header="Exportieren" Name="MExport" InputGesture="Ctrl+E" />
+            <MenuItem Header="Beenden" Name="MQuit" />
+          </MenuItem>
+          <MenuItem Header="_Bearbeiten">
+            <MenuItem Header="Rückgängig" Name="MUndo" InputGesture="Ctrl+Z" />
+            <MenuItem Header="Wiederholen" Name="MRedo" InputGesture="Ctrl+Y" />
+            <Separator />
+            <MenuItem Header="Aktuellen Frame kopieren" Name="MCopy" InputGesture="Ctrl+C" />
+            <MenuItem Header="Alle Markierungen löschen" Name="MClearMarks" />
+          </MenuItem>
+          <MenuItem Header="_Frame">
+            <MenuItem Header="Markieren" Name="MMark" InputGesture="M" />
+            <MenuItem Header="Als Vergleich A festhalten" Name="MPin" InputGesture="V" />
+            <Separator />
+            <MenuItem Header="Bereich beginnt hier" Name="MIn" InputGesture="I" />
+            <MenuItem Header="Bereich endet hier" Name="MOut" InputGesture="O" />
+            <MenuItem Header="Bereich aufheben" Name="MClearRange" InputGesture="X" />
+            <Separator />
+            <MenuItem Header="Gehe zu …" Name="MGoto" InputGesture="Ctrl+G" />
+          </MenuItem>
+          <MenuItem Header="_Ansicht">
+            <MenuItem Header="Einpassen" Name="MFit" InputGesture="F" />
+            <MenuItem Header="100 %" Name="M100" InputGesture="Ctrl+D1" />
+            <MenuItem Header="Ganzes Video in der Timeline" Name="MAll" />
+            <MenuItem Header="Einzelne Frames in der Timeline" Name="MFrames" />
+          </MenuItem>
+          <MenuItem Header="_Hilfe"><MenuItem Header="Tastenkürzel" Name="MKeys" InputGesture="F1" /><MenuItem Header="Über vid-f" Name="MAbout" /></MenuItem>
+        </Menu>
+        <TextBlock Name="TitleText" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="dim" IsHitTestVisible="False" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" RowDefinitions="*,3,196" Margin="0,3" Name="Work">
+      <Grid Name="Upper" ColumnDefinitions="230,3,*,3,290">
+        <Border Classes="panel" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,2*,Auto,3*">
+            <Border Classes="head"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="title" Text="Medien" />
+              <Button Grid.Column="1" Classes="flat" Name="BOpen" Content="Öffnen" />
+            </Grid></Border>
+            <ListBox Grid.Row="1" Name="Media" Margin="0,4">
+              <ListBox.ItemTemplate><DataTemplate x:DataType="l:MediaItem">
+                <Grid ColumnDefinitions="64,*,Auto" Margin="0,2">
+                  <Border Width="64" Height="36" Background="{StaticResource Gap}"><Image Source="{Binding Thumb}" Stretch="Uniform" /></Border>
+                  <StackPanel Grid.Column="1" Margin="8,0,4,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                    <TextBlock Text="{Binding Detail}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <ProgressBar Grid.ColumnSpan="2" VerticalAlignment="Bottom" Minimum="0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding Loading}" />
+                </Grid>
+              </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+            <Border Grid.Row="2" Classes="head"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="title" Name="MarkTitle" Text="Markierungen" />
+              <Button Grid.Column="1" Classes="flat" Name="BClearMarks" Content="Leeren" />
+            </Grid></Border>
+            <ListBox Grid.Row="3" Name="Marks" Margin="0,4">
+              <ListBox.ItemTemplate><DataTemplate x:DataType="l:MarkItem">
+                <Grid ColumnDefinitions="64,*,Auto" Background="Transparent">
+                  <Border Width="64" Height="36" Background="{StaticResource Gap}"><Image Source="{Binding Thumb}" Stretch="Uniform" /></Border>
+                  <StackPanel Grid.Column="1" Margin="8,0,4,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Number}" />
+                    <TextBlock Text="{Binding Time}" Classes="dim" FontSize="11" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="icon" Width="22" Height="22" Tag="{Binding}" Click="RemoveMark" ToolTip.Tip="Markierung entfernen" AutomationProperties.Name="Markierung entfernen">
+                    <PathIcon Width="8" Height="8" Data="M0 1L1 0L5 4L9 0L10 1L6 5L10 9L9 10L5 6L1 10L0 9L4 5z" />
+                  </Button>
+                </Grid>
+              </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns" />
+
+        <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+          <Border Classes="head">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+              <TextBlock Name="ClipTitle" Classes="title" TextTrimming="CharacterEllipsis" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Name="CompareBar" IsVisible="False">
+                <TextBlock Name="CompareInfo" Classes="dim" VerticalAlignment="Center" />
+                <Button Name="BPin" Classes="flat" Content="A = aktueller Frame" />
+                <ComboBox Name="CompareKind" Width="140"><ComboBoxItem Content="Nebeneinander" /><ComboBoxItem Content="Wischen" /><ComboBoxItem Content="Differenz" /></ComboBox>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Name="GridBar" IsVisible="False">
+                <TextBlock Text="Zeige" Classes="dim" VerticalAlignment="Center" />
+                <ComboBox Name="GridStep" Width="170">
+                  <ComboBoxItem Content="Jeden Frame" /><ComboBoxItem Content="Jeden 10. Frame" /><ComboBoxItem Content="Ein Bild pro Sekunde" />
+                  <ComboBoxItem Content="Ein Bild pro 10 Sekunden" /><ComboBoxItem Content="Ein Bild pro Minute" />
+                  <ComboBoxItem Content="Szenenanfänge" /><ComboBoxItem Content="Nur markierte" />
+                </ComboBox>
+                <Slider Name="TileSize" Focusable="False" Width="90" Minimum="90" Maximum="400" Value="168" VerticalAlignment="Center" AutomationProperties.Name="Bildgröße im Raster" />
+              </StackPanel>
+              <Button Grid.Column="2" Name="BZoom" Classes="flat" Content="100 %" MinWidth="64" ToolTip.Tip="Einpassen oder 100 % (F, Strg+1)" />
+            </Grid>
+          </Border>
+          <l:Viewer x:Name="View" Grid.Row="1" />
+          <Grid Grid.Row="1" Name="GridHost" ColumnDefinitions="*,Auto" IsVisible="False">
+            <l:FrameGrid x:Name="Tiles" />
+            <ScrollBar Name="TileBar" Grid.Column="1" Orientation="Vertical" AllowAutoHide="False" />
+          </Grid>
+          <Border Grid.Row="2" Classes="panel" Padding="8,4">
+            <Grid ColumnDefinitions="*,Auto,*">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox Name="TimeBox" Width="112" FontSize="15" Height="28" Padding="6,3" Foreground="{StaticResource Blue}" BorderBrush="Transparent" Background="Transparent"
+                         ToolTip.Tip="Timecode, Zeit, Framenummer oder +10 eintippen, dann Enter (Strg+G)" AutomationProperties.Name="Position" />
+                <TextBlock Name="FrameText" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Name="Transport">
+                <Button Classes="icon" Name="BCutPrev" Focusable="False" ToolTip.Tip="Voriger Schnitt (Bild auf)" AutomationProperties.Name="Voriger Schnitt"><PathIcon Data="M0 0h2v14H0z M12 0v14L3 7z" /></Button>
+                <Button Classes="icon" Name="BBack10" Focusable="False" ToolTip.Tip="10 Frames zurück (Umschalt+←)" AutomationProperties.Name="10 Frames zurück"><PathIcon Data="M7 0v14L0 7z M14 0v14L7 7z" /></Button>
+                <Button Classes="icon" Name="BBack" Focusable="False" ToolTip.Tip="Ein Frame zurück (←)" AutomationProperties.Name="Ein Frame zurück"><PathIcon Data="M9 0v14L1 7z M11 0h2v14h-2z" /></Button>
+                <Button Classes="icon" Name="BPlay" Focusable="False" Width="36" ToolTip.Tip="Abspielen (Leertaste)" AutomationProperties.Name="Abspielen"><PathIcon Name="PlayIcon" Data="M1 0L13 7L1 14z" /></Button>
+                <Button Classes="icon" Name="BNext" Focusable="False" ToolTip.Tip="Ein Frame vor (→)" AutomationProperties.Name="Ein Frame vor"><PathIcon Data="M5 0v14L13 7z M1 0h2v14H1z" /></Button>
+                <Button Classes="icon" Name="BNext10" Focusable="False" ToolTip.Tip="10 Frames vor (Umschalt+→)" AutomationProperties.Name="10 Frames vor"><PathIcon Data="M0 0v14L7 7z M7 0v14L14 7z" /></Button>
+                <Button Classes="icon" Name="BCutNext" Focusable="False" ToolTip.Tip="Nächster Schnitt (Bild ab)" AutomationProperties.Name="Nächster Schnitt"><PathIcon Data="M2 0v14L11 7z M12 0h2v14h-2z" /></Button>
+                <Border Width="1" Margin="6,4" Background="{StaticResource Line}" />
+                <Button Classes="icon" Name="BIn" Focusable="False" ToolTip.Tip="Bereich beginnt hier (I)" AutomationProperties.Name="Bereichsanfang"><PathIcon Data="M9 0v2H8Q6 2 6 5T4 7Q6 7 6 9T8 12h1v2H7Q4 14 4 10T1 8V6Q4 6 4 4T7 0z" /></Button>
+                <Button Classes="icon" Name="BOut" Focusable="False" ToolTip.Tip="Bereich endet hier (O)" AutomationProperties.Name="Bereichsende"><PathIcon Data="M1 0v2h1Q4 2 4 5T6 7Q4 7 4 9T2 12H1v2h2Q6 14 6 10T9 8V6Q6 6 6 4T3 0z" /></Button>
+                <ToggleButton Classes="icon" Name="BMark" Focusable="False" ToolTip.Tip="Frame markieren (M)" AutomationProperties.Name="Frame markieren"><PathIcon Data="M2 0h10v8l-5 6l-5-6z" /></ToggleButton>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Name="TotalText" Classes="dim" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </Grid>
+        <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
+
+        <Border Grid.Column="4" Classes="panel" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border Classes="head"><TextBlock Classes="title" Text="Inspektor" /></Border>
+            <ScrollViewer Grid.Row="1">
+              <StackPanel Name="Inspector">
+                <Expander Header="Export" IsExpanded="True">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="80,*"><TextBlock Classes="label" Text="Auswahl" /><ComboBox Grid.Column="1" Name="EWhat"><ComboBoxItem Content="Markierte Frames" /><ComboBoxItem Content="Aktueller Frame" /><ComboBoxItem Content="Bereich" /><ComboBoxItem Content="Ganzes Video" /><ComboBoxItem Content="Szenenanfänge" /></ComboBox></Grid>
+                    <Grid ColumnDefinitions="80,*"><TextBlock Classes="label" Text="Format" /><ComboBox Grid.Column="1" Name="EFormat"><ComboBoxItem Content="PNG" /><ComboBoxItem Content="JPG" /><ComboBoxItem Content="GIF" /><ComboBoxItem Content="Clip (MP4)" /></ComboBox></Grid>
+                    <Grid ColumnDefinitions="80,*" Name="RNth"><TextBlock Classes="label" Text="Jedes n-te" /><TextBox Grid.Column="1" Name="ENth" Text="1" /></Grid>
+                    <Grid ColumnDefinitions="80,*" Name="RQuality"><TextBlock Classes="label" Text="Qualität" /><TextBox Grid.Column="1" Name="EQuality" Text="92" /></Grid>
+                    <Grid ColumnDefinitions="80,*" Name="RFps"><TextBlock Classes="label" Text="Bilder/s" /><TextBox Grid.Column="1" Name="EFps" PlaceholderText="wie im Video" /></Grid>
+                    <Grid ColumnDefinitions="80,*"><TextBlock Classes="label" Text="Breite" /><TextBox Grid.Column="1" Name="EWidth" PlaceholderText="Original" /></Grid>
+                    <CheckBox Name="EAudio" Content="Ton mitnehmen" IsChecked="True" />
+                    <Grid ColumnDefinitions="80,*"><TextBlock Classes="label" Text="Dateiname" /><TextBox Grid.Column="1" Name="EName" Text="{}{video}_{frame}" ToolTip.Tip="{}Bausteine: {video} {frame} {zeit} {nr}" /></Grid>
+                    <TextBlock Name="ENameHint" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" Margin="80,-2,0,0" />
+                    <Grid ColumnDefinitions="80,*"><TextBlock Classes="label" Text="Ordner" /><Button Grid.Column="1" Name="BFolder" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"><TextBlock Name="EFolder" TextTrimming="PrefixCharacterEllipsis" /></Button></Grid>
+                  </StackPanel>
+                </Expander>
+                <Expander Header="Zuschnitt" Name="CropBox" IsExpanded="False">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="80,*"><TextBlock Classes="label" Text="Format" />
+                      <ComboBox Grid.Column="1" Name="CropKind"><ComboBoxItem Content="Kein Zuschnitt" /><ComboBoxItem Content="Frei" /><ComboBoxItem Content="Original" /><ComboBoxItem Content="16:9" /><ComboBoxItem Content="9:16" /><ComboBoxItem Content="4:3" /><ComboBoxItem Content="4:5" /><ComboBoxItem Content="1:1" /></ComboBox></Grid>
+                    <Grid ColumnDefinitions="80,*,6,*" RowDefinitions="24,6,24" Name="CropFields" IsVisible="False">
+                      <TextBlock Classes="label" Text="Position" /><TextBox Grid.Column="1" Name="CX" AutomationProperties.Name="Links" /><TextBox Grid.Column="3" Name="CY" AutomationProperties.Name="Oben" />
+                      <TextBlock Grid.Row="2" Classes="label" Text="Größe" /><TextBox Grid.Row="2" Grid.Column="1" Name="CW" AutomationProperties.Name="Breite" /><TextBox Grid.Row="2" Grid.Column="3" Name="CH" AutomationProperties.Name="Höhe" />
+                    </Grid>
+                  </StackPanel>
+                </Expander>
+                <Expander Header="Finden" IsExpanded="True">
+                  <StackPanel Spacing="6">
+                    <TextBlock Name="AnalyseText" TextWrapping="Wrap" Classes="dim" />
+                    <ProgressBar Name="AnalyseBar" Minimum="0" Maximum="1" IsVisible="False" />
+                    <Button Name="BAnalyse" HorizontalAlignment="Stretch" Content="Video analysieren" />
+                    <Button Name="BSharp" HorizontalAlignment="Stretch" Content="Schärfstes Frame finden" />
+                    <CheckBox Name="CDup" Content="Doppelte Frames überspringen" />
+                  </StackPanel>
+                </Expander>
+                <Expander Header="Frame" IsExpanded="True">
+                  <Grid ColumnDefinitions="Auto,*" RowDefinitions="20,20,20,20" Name="FrameInfo">
+                    <TextBlock Classes="label" Text="Echte Zeit" /><TextBlock Grid.Column="1" Classes="value" Name="ITime" />
+                    <TextBlock Grid.Row="1" Classes="label" Text="Standzeit" /><TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Name="IDur" />
+                    <TextBlock Grid.Row="2" Classes="label" Text="Art" /><TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Name="IKind" />
+                    <TextBlock Grid.Row="3" Classes="label" Text="Schärfe" /><TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Name="ISharp" />
+                  </Grid>
+                </Expander>
+              </StackPanel>
+            </ScrollViewer>
+            <Border Grid.Row="2" BorderBrush="{StaticResource Gap}" BorderThickness="0,2,0,0" Padding="10,8">
+              <StackPanel Spacing="6">
+                <TextBlock Name="EInfo" Classes="dim" TextWrapping="Wrap" />
+                <ProgressBar Name="EBar" Minimum="0" Maximum="1" IsVisible="False" />
+                <Grid ColumnDefinitions="*,6,Auto">
+                  <Button Name="BExport" Classes="main" Height="28" HorizontalAlignment="Stretch" Content="Exportieren" />
+                  <Button Grid.Column="2" Name="BCopy" Height="28" Content="Kopieren" ToolTip.Tip="Aktuellen Frame in die Zwischenablage (Strg+C)" />
+                </Grid>
+                <Button Name="BReveal" Classes="flat" HorizontalAlignment="Stretch" Content="Ordner öffnen" IsVisible="False" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+      <GridSplitter Grid.Row="1" ResizeDirection="Rows" />
+      <Grid Grid.Row="2" RowDefinitions="Auto,*">
+        <Border Classes="head">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="Timeline" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+              <Button Classes="flat" Name="BAll" Content="Ganzes Video" />
+              <Slider Name="TimeZoom" Focusable="False" Width="150" Minimum="0" Maximum="1" VerticalAlignment="Center" ToolTip.Tip="Timeline zoomen (Strg+Mausrad)" AutomationProperties.Name="Timeline zoomen" />
+              <Button Classes="flat" Name="BSingle" Content="Einzelne Frames" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <l:Timeline x:Name="Line" Grid.Row="1" />
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="2" Classes="panel">
+      <Grid ColumnDefinitions="*,Auto,*">
+        <TextBlock Name="Status" Classes="dim" Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <RadioButton Classes="page" Name="PSingle" GroupName="page" IsChecked="True" Content="Einzelbild" ToolTip.Tip="F2" />
+          <RadioButton Classes="page" Name="PGrid" GroupName="page" Content="Raster" ToolTip.Tip="F3" />
+          <RadioButton Classes="page" Name="PCompare" GroupName="page" Content="Vergleich" ToolTip.Tip="F4" />
+        </StackPanel>
+        <TextBlock Grid.Column="2" Name="Memory" Classes="dim" Margin="10,0" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+  </Grid>
+
+  <Border Name="Empty" Background="{StaticResource Panel}" Margin="0,31,0,37">
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" RowDefinitions="Auto,Auto,Auto" >
+      <TextBlock FontSize="20" Text="Zieh ein Video hier rein" HorizontalAlignment="Center" />
+      <TextBlock Grid.Row="1" Classes="dim" Margin="0,8,0,18" Text="MP4, MOV, MKV, WebM, AVI und fast alles andere. Mehrere auf einmal gehen auch." />
+      <Button Grid.Row="2" Name="BOpenBig" Classes="main" Height="30" Padding="18,0" HorizontalAlignment="Center" Content="Videos öffnen" />
+    </Grid>
+  </Border>
+  <Border Name="Overlay" Background="#c00e0e0f" IsVisible="False">
+    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Padding="22,18">
+      <StackPanel Spacing="14"><TextBlock Name="OverlayTitle" FontSize="15" FontWeight="Medium" /><SelectableTextBlock Name="OverlayText" TextWrapping="Wrap" LineHeight="19" /><Button Name="OverlayClose" Classes="main" HorizontalAlignment="Right" Padding="16,0" Content="Schließen" /></StackPanel>
+    </Border>
+  </Border>
+  <Border Name="DropHint" IsVisible="False" IsHitTestVisible="False" BorderBrush="{StaticResource Blue}" BorderThickness="3" Background="#605aa7f0" />
+  </Panel>
+</Window>
