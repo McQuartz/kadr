@@ -44,6 +44,7 @@ jobs:
           dotnet publish src/VidF.App -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -p:DebugType=none -o dist/Kadr
           curl -sfL --retry 3 -o ff.zip $FFMPEG_BUILDS/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip
           7z x -y -off ff.zip > /dev/null
+          rm -f dist/Kadr/*.pdb
           mkdir -p dist/Kadr/ffmpeg dist/Kadr/licenses
           cp ff/*/bin/*.dll ff/*/bin/ffmpeg.exe dist/Kadr/ffmpeg/
           cp licenses/* dist/Kadr/licenses/
