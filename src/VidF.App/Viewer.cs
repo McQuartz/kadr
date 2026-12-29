@@ -39,7 +39,10 @@ public sealed class Viewer : Control
     public void Show(Bitmap? image) { _stand = null; Swap(ref _image, image); }
 
     /// <summary>Zeigt ein kleines Vorschaubild als Platzhalter, bis das echte Bild kommt. Gehört weiter dem Aufrufer.</summary>
-    public void ShowStandIn(Bitmap image) { _stand = image; InvalidateVisual(); }
+    public void ShowStandIn(Bitmap image) { _stand = image; StandIns++; InvalidateVisual(); }
+    public void HideStandIn() { if (_stand != null) { _stand = null; InvalidateVisual(); } }
+    /// <summary>Für den Selbsttest.</summary>
+    internal int StandIns { get; private set; }
 
     public void ShowPinned(Bitmap? image) => Swap(ref _pinned, image);
     public void ShowDifference(Bitmap? image) => Swap(ref _difference, image);

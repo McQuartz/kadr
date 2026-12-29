@@ -107,7 +107,7 @@ public sealed unsafe class Converter(VideoInfo info) : IDisposable
 
     void ScaleSdr(AVFrame* f, byte* dst, int stride, int w, int h, bool fast)
     {
-        var flags = (int)(fast ? SwsFlags.SWS_FAST_BILINEAR : SwsFlags.SWS_BICUBIC | SwsFlags.SWS_ACCURATE_RND | SwsFlags.SWS_FULL_CHR_H_INT);
+        var flags = (int)(fast ? SwsFlags.SWS_BILINEAR : SwsFlags.SWS_BICUBIC | SwsFlags.SWS_ACCURATE_RND | SwsFlags.SWS_FULL_CHR_H_INT);
         _sdr = ffmpeg.sws_getCachedContext(_sdr, f->width, f->height, (AVPixelFormat)f->format,
             w, h, AVPixelFormat.AV_PIX_FMT_BGRA, flags, null, null, null);
         if (_sdr == null) throw new VideoException("Dieses Farbformat wird nicht unterstützt.");

@@ -76,6 +76,10 @@ static class SelfTest
             var line = w.Find<Timeline>("Line")!;
             line.SetView(mid - 7, 14);
             await Shot(w, "2-einzelne-frames");
+            // Ruhiges Durchschalten bei vorhandenen Vorschaubildern: Es darf nie eins davon in der großen Ansicht aufblitzen.
+            var view = w.Find<Viewer>("View")!; int blur = view.StandIns;
+            for (int i = 0; i < 12; i++) { w.StepBy(i < 6 ? 1 : -1); await Task.Delay(150); }
+            Must(view.StandIns == blur, $"Durchschalten ohne Wackeln: {view.StandIns - blur} Mal unscharf");
             w.Find<RadioButton>("PGrid")!.IsChecked = true;
             await Shot(w, "3-raster");
             w.Find<RadioButton>("PSingle")!.IsChecked = true;

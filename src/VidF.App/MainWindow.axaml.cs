@@ -60,7 +60,8 @@ public partial class MainWindow : Window
     string _exportFolder = "";
     PixelImage? _shownPixels, _pinnedPixels;
     int _pinnedShown = -1;
-    long _lastImage;
+    /// <summary>Seit wann ein angefragtes Bild aussteht, 0 heißt: nichts offen.</summary>
+    long _waitingSince;
 
     /// <summary>Zuletzt wirklich gezeigter Frame. Für Selbsttest und Messung.</summary>
     internal FrameReady? LastShown { get; private set; }
@@ -259,7 +260,7 @@ public partial class MainWindow : Window
         _item = item; _s = s;
         Media.SelectedItem = item;
         _images.Clear();
-        _shownPixels = _pinnedPixels = null; _pinnedShown = -1; LastShown = null;
+        _shownPixels = _pinnedPixels = null; _pinnedShown = -1; LastShown = null; _waitingSince = 0;
         View.Show(null); View.ShowPinned(null); View.ShowDifference(null);
         s.Activate();
         s.Frames!.Ready += OnFrame; s.Frames.Failed += OnFailed; s.Thumbs!.Ready += OnThumb;
@@ -317,8 +318,13 @@ public partial class MainWindow : Window
         s.Frame = frame;
         s.Frames!.PreviewWidth = PCompare.IsChecked == true ? 0 : View.NeededWidth;
         s.Frames.Request(frame);
-        // Kommt der Decoder beim Ziehen nicht hinterher, überbrückt das nächste kleine Vorschaubild.
-        if (_speed == 0 && Environment.TickCount64 - _lastImage > 60 && _images.Nearest(frame) is { } n
+        long now = Environment.TickCount64;
+        // Zurück auf dem Bild, das schon da ist: Dafür kommt kein neues mehr.
+        if (LastShown is { Approximate: false } r && r.Frame == frame) { _waitingSince = 0; View.HideStandIn(); }
+        else if (_waitingSince == 0) _waitingSince = now;
+        // Kommt der Decoder beim Ziehen nicht hinterher, überbrückt das nächste kleine Vorschaubild. Nur dann:
+        // Vor jedem normalen Schritt kurz das unscharfe Bild zu zeigen, sieht wie Wackeln aus.
+        if (_speed == 0 && _waitingSince > 0 && now - _waitingSince > 100 && _images.Nearest(frame) is { } n
             && Math.Abs(n.Frame - frame) < Math.Abs((LastShown?.Actual ?? int.MaxValue / 2) - frame)) { View.ShowStandIn(n.Image); FrameShown?.Invoke(); }
         ShowPosition();
         Line.Follow();
@@ -384,7 +390,7 @@ public partial class MainWindow : Window
             if (_s != source || _s == null) { bmp.Dispose(); return; }
             View.Show(bmp);
             LastShown = r;
-            _lastImage = Environment.TickCount64;
+            _waitingSince = 0;
             _shownPixels = r.Image;
             if (r.Actual != r.Frame && !r.Approximate) Say($"Frame {Drawing.Number(r.Frame)} ist im Video beschädigt. Du siehst Frame {Drawing.Number(r.Actual)}.");
             if (PCompare.IsChecked == true && !r.Approximate) UpdateDifference();
@@ -392,7 +398,7 @@ public partial class MainWindow : Window
         }, DispatcherPriority.Render);
     }
 
-    void OnFailed(string text) => Dispatcher.UIThread.Post(() => Say(text));
+    void OnFailed(string text) => Dispatcher.UIThread.Post(() => { _waitingSince = 0; Say(text); });
 
     void OnThumb(int frame)
     {

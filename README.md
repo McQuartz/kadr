@@ -1,4 +1,4 @@
-# Kadr
+# <img src="docs/kadr.svg" width="36" alt=""> Kadr
 
 Windows-Programm, das jedes einzelne Frame eines Videos zeigt und ausgewählte Frames exportiert. Auch lange Videos bleiben flüssig, weil nie das ganze Video im Speicher liegt.
 
