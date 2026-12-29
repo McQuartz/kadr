@@ -124,6 +124,15 @@ public partial class MainWindow : Window
 
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         DragDrop.AddDropHandler(this, OnDrop);
+        Opened += (_, _) => FitScreen();
+        TransportBar.SizeChanged += (_, e) =>
+        {
+            // Auf kleinen Bildschirmen haben die Knöpfe Vorrang. Die Framenummer steht dann weiter im Zeitlineal.
+            bool wide = e.NewSize.Width >= 640;
+            if (FrameText.IsVisible == wide) return;
+            FrameText.IsVisible = TotalText.IsVisible = wide;
+            TransportBar.ColumnDefinitions = new ColumnDefinitions(wide ? "*,Auto,*" : "Auto,*,Auto");
+        };
         DragDrop.AddDragOverHandler(this, (_, e) => { bool ok = e.DataTransfer.Contains(DataFormat.File); e.DragEffects = ok ? DragDropEffects.Copy : DragDropEffects.None; DropHint.IsVisible = ok; });
         DragDrop.AddDragLeaveHandler(this, (_, _) => DropHint.IsVisible = false);
         var timer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => ShowMemory());
@@ -518,10 +527,16 @@ public partial class MainWindow : Window
         if (running) return;
         AnalyseText.Text = _s is not { } s ? "" : s.Analysis == null
             ? "Findet Schnitte, doppelte Frames und die Schärfe jedes Bildes."
-            : $"{s.Cuts.Length.ToString("N0", Drawing.De)} Schnitte, {s.DuplicateCount.ToString("N0", Drawing.De)} doppelte Frames";
+            : $"{Findings(s)}";
     }
 
     void ToggleAnalysis() { if (_analysing != null) _analysis!.Cancel(); else if (_s != null) _ = Analyse(_s); }
+
+    static string Findings(Session s)
+    {
+        int c = s.Cuts.Length, d = s.DuplicateCount;
+        return $"{c.ToString("N0", Drawing.De)} {(c == 1 ? "Schnitt" : "Schnitte")}, {(d == 1 ? "1 doppelter Frame" : d.ToString("N0", Drawing.De) + " doppelte Frames")}";
+    }
 
     internal async Task Analyse(Session s)
     {
@@ -531,7 +546,7 @@ public partial class MainWindow : Window
         await Task.Run(() => a.Save(s.Info));
         if (_s != s) return;
         ShowPosition(); ShowAnalysis(); FillGrid(); UpdateExport(); Line.InvalidateVisual();
-        Say($"Analyse fertig: {s.Cuts.Length.ToString("N0", Drawing.De)} Schnitte, {s.DuplicateCount.ToString("N0", Drawing.De)} doppelte Frames.");
+        Say($"Analyse fertig: {Findings(s)}.");
     }
 
     async Task<bool> RunAnalysis(Session s, Analysis a, int from, int to)
@@ -748,6 +763,18 @@ public partial class MainWindow : Window
     {
         var f = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Ordner für den Export" });
         if (f.FirstOrDefault()?.TryGetLocalPath() is { } p) { SetFolder(p); UpdateExport(); }
+    }
+
+    /// <summary>Passt das Fenster samt Titelleiste nicht auf den Bildschirm, startet es maximiert.</summary>
+    void FitScreen()
+    {
+        if ((Screens.ScreenFromWindow(this) ?? Screens.Primary ?? Screens.All.FirstOrDefault()) is not { } screen) return;
+        double w = screen.WorkingArea.Width / screen.Scaling, h = screen.WorkingArea.Height / screen.Scaling - 40;
+        if (w >= Width && h >= Height) return;
+        Width = Math.Max(MinWidth, Math.Min(Width, w * 0.94));
+        Height = Math.Max(MinHeight, Math.Min(Height, h * 0.94));
+        Position = new PixelPoint(screen.WorkingArea.X + (int)((w - Width) / 2 * screen.Scaling), screen.WorkingArea.Y + (int)((h - Height) / 2 * screen.Scaling));
+        WindowState = WindowState.Maximized;
     }
 
     void Copy() => _ = CopyFrame();
