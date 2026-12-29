@@ -1,7 +1,7 @@
 name: Windows
 on:
   push:
-    branches: [main]
+    branches: [main, pruefung]
   workflow_dispatch:
 permissions:
   contents: write
@@ -118,6 +118,11 @@ jobs:
           Start-Process "$dir\unins000.exe" '/VERYSILENT' -Wait
           Start-Sleep 3
           if (Test-Path "$dir\Kadr.exe") { 'Deinstallation unvollständig'; exit 1 }
+      - name: Bild ins Protokoll
+        if: always()
+        shell: bash
+        run: |
+          for i in 7-windows 8-windows-klein; do echo BILDSTART; base64 -w 4000 selbsttest/$i.jpg; echo BILDENDE; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: selbsttest, path: selbsttest }
