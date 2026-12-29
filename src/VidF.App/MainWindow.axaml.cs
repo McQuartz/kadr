@@ -130,8 +130,13 @@ public partial class MainWindow : Window
             // Auf kleinen Bildschirmen haben die Knöpfe Vorrang. Die Framenummer steht dann weiter im Zeitlineal.
             bool wide = e.NewSize.Width >= 640;
             if (FrameText.IsVisible == wide) return;
-            FrameText.IsVisible = TotalText.IsVisible = wide;
-            TransportBar.ColumnDefinitions = new ColumnDefinitions(wide ? "*,Auto,*" : "Auto,*,Auto");
+            Dispatcher.UIThread.Post(() =>
+            {
+                FrameText.IsVisible = TotalText.IsVisible = wide;
+                Grid.SetColumn(Transport, wide ? 1 : 0);
+                Grid.SetColumnSpan(Transport, wide ? 1 : 3);
+                Transport.HorizontalAlignment = wide ? Avalonia.Layout.HorizontalAlignment.Stretch : Avalonia.Layout.HorizontalAlignment.Right;
+            });
         };
         DragDrop.AddDragOverHandler(this, (_, e) => { bool ok = e.DataTransfer.Contains(DataFormat.File); e.DragEffects = ok ? DragDropEffects.Copy : DragDropEffects.None; DropHint.IsVisible = ok; });
         DragDrop.AddDragLeaveHandler(this, (_, _) => DropHint.IsVisible = false);
