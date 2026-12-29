@@ -6,7 +6,7 @@ Windows-Programm, das jedes einzelne Frame eines Videos zeigt und ausgewählte F
 
 ## Installieren
 
-Unter [Releases](https://github.com/McQuartz/vid-f/releases/latest) liegen ein Setup und ein Zip ohne Installation, beide für Windows 10 und 11 (64 Bit). Das Programm ist nicht signiert. Meldet sich SmartScreen, auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken.
+Unter [Releases](https://github.com/McQuartz/kadr/releases/latest) liegen ein Setup und ein Zip ohne Installation, beide für Windows 10 und 11 (64 Bit). Das Programm ist nicht signiert. Meldet sich SmartScreen, auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken.
 
 ## Funktionen
 

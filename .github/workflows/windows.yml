@@ -64,7 +64,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           # Umstieg von der alten Version vid-f, mit deren Einstellungen.
-          curl.exe -sfL -o alt.exe https://github.com/McQuartz/vid-f/releases/download/v1.0.1/vid-f-1.0.1-setup.exe
+          curl.exe -sfL -o alt.exe https://github.com/McQuartz/kadr/releases/download/v1.0.1/vid-f-1.0.1-setup.exe
           Start-Process alt.exe '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
           if (!(Test-Path "$env:LOCALAPPDATA\Programs\vid-f\vid-f.exe")) { 'Alte Version fehlt'; exit 1 }
           $null = New-Item -ItemType Directory "$env:LOCALAPPDATA\vid-f"
